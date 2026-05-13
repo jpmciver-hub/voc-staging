@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPS VOC to Jira Staging</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { --rh-red: #EE0000; --rh-dark: #1a1a1a; }
+  body { font-family: 'Red Hat Display', -apple-system, sans-serif; background: #f5f5f5; }
+
+  /* Theme group cards */
+  .theme-card { transition: all 0.2s; border-radius: 12px; overflow: hidden; }
+  .theme-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .theme-summary { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; padding: 20px; }
+  .theme-icon { font-size: 32px; line-height: 1; flex-shrink: 0; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: #f8fafc; border-radius: 10px; }
+  .theme-info { flex: 1; min-width: 200px; }
+  .theme-info h2 { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+  .theme-info p { margin: 0; }
+  .theme-stats { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+
+  /* Ticket cards */
+  .ticket-card { border-left: 4px solid #e2e8f0; transition: all 0.15s; border-radius: 8px; }
+  .ticket-card.approved { border-left-color: #22c55e; background: #f0fdf4; }
+  .ticket-card.rejected { border-left-color: #ef4444; background: #fef2f2; opacity: 0.6; }
+  .ticket-card.duplicate { border-left-color: #f59e0b; }
+  .ticket-card.merged { border-left-color: #8b5cf6; background: #faf5ff; }
+  .ticket-title { font-size: 14px; font-weight: 600; line-height: 1.4; margin: 4px 0 6px; }
+  .ticket-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 10px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+  .badge-dup { background: #fef3c7; color: #92400e; }
+  .badge-new { background: #dbeafe; color: #1e40af; }
+  .badge-merge { background: #ede9fe; color: #5b21b6; }
+  .badge-source { background: #f3f4f6; color: #6b7280; }
+  .badge-domain { background: #e0e7ff; color: #3730a3; }
+  .badge-type { background: #f1f5f9; color: #334155; font-weight: 500; }
+  .badge-critical { background: #fee2e2; color: #991b1b; }
+  .badge-high { background: #ffedd5; color: #9a3412; }
+
+  /* Description blocks */
+  .desc-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; margin: 8px 0; font-size: 13px; white-space: pre-wrap; line-height: 1.5; }
+  .req-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  .req-table th, .req-table td { border: 1px solid #e2e8f0; padding: 6px 10px; text-align: left; }
+  .req-table th { background: #f1f5f9; font-weight: 600; }
+
+  /* Tabs */
+  .tab-btn { padding: 8px 16px; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500; border: none; background: transparent; }
+  .tab-btn:hover { background: #f3f4f6; }
+  .tab-btn.active { background: white; border-bottom: 2px solid var(--rh-red); color: var(--rh-red); }
+  .stat-box { padding: 4px 10px; border-radius: 6px; font-size: 13px; }
+
+  /* Expand/collapse arrows */
+  details summary { cursor: pointer; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  .theme-card > summary::before { content: none; }
+  .expand-arrow { display: inline-block; transition: transform 0.2s; font-size: 12px; color: #9ca3af; margin-right: 4px; }
+  details[open] .expand-arrow { transform: rotate(90deg); }
+  .ticket-card details summary::before { content: '\25B6'; display: inline-block; margin-right: 5px; transition: transform 0.2s; font-size: 9px; color: #3b82f6; }
+  .ticket-card details[open] summary::before { transform: rotate(90deg); }
+
+  /* Action buttons */
+  .approve-btn, .reject-btn { width: 24px; height: 24px; border-radius: 6px; border: 2px solid #d1d5db; display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; background: white; transition: all 0.15s; }
+  .approve-btn:hover { border-color: #22c55e; color: #22c55e; }
+  .reject-btn:hover { border-color: #ef4444; color: #ef4444; }
+  .approve-btn.active { background: #22c55e; border-color: #22c55e; color: white; }
+  .reject-btn.active { background: #ef4444; border-color: #ef4444; color: white; }
+
+  .merge-target-select { font-size: 12px; padding: 2px 6px; border: 1px solid #d1d5db; border-radius: 4px; }
+  #addModal { display: none; }
+  #addModal.show { display: flex; }
+  .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 8px; color: white; font-weight: 500; z-index: 1000; animation: slideIn 0.3s ease; }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="bg-[#1a1a1a] text-white px-6 py-4 flex items-center justify-between">
+  <div>
+    <h1 class="text-xl font-bold">BPS VOC to Jira Staging</h1>
+    <p class="text-gray-400 text-sm">Review, deduplicate, and approve VOC items before pushing to BPSPSM</p>
+  </div>
+  <div class="flex gap-3">
+    <button onclick="showAddModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Add New VOC</button>
+    <button onclick="pushToJira()" class="bg-[#EE0000] hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium" id="pushBtn">Push Approved to Jira</button>
+  </div>
+</header>
+
+<div class="px-6 py-4 bg-white border-b flex gap-2 items-center" id="tabBar">
+  <button class="tab-btn active" onclick="switchTab('themes')">By Service Group</button>
+  <button class="tab-btn" onclick="switchTab('duplicates')">Duplicates</button>
+  <button class="tab-btn" onclick="switchTab('all')">All Items</button>
+  <button class="tab-btn" onclick="switchTab('approved')">Approved</button>
+  <button class="tab-btn" onclick="switchTab('preview')">Jira Preview</button>
+  <div class="ml-auto flex gap-4 text-sm">
+    <div class="stat-box bg-green-50 border border-green-200 px-3 py-1 rounded" id="statApproved">0 Approved</div>
+    <div class="stat-box bg-yellow-50 border border-yellow-200 px-3 py-1 rounded" id="statDup">0 Duplicates</div>
+    <div class="stat-box bg-gray-50 border border-gray-200 px-3 py-1 rounded" id="statTotal">0 Total</div>
+  </div>
+</div>
+
+<main class="px-6 py-4" id="mainContent"></main>
+
+<div id="addModal" class="fixed inset-0 bg-black/50 items-center justify-center z-50">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-lg font-bold">Add New VOC Item</h2>
+      <button onclick="hideAddModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Title / Request</label>
+        <input id="newTitle" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="e.g., MCP Server Authentication Standards">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Service Group</label>
+        <select id="newTheme" class="w-full border rounded-lg px-3 py-2 text-sm"></select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Domain (optional)</label>
+        <input id="newDomain" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="e.g., Private Model Hosting, Monitoring & Logging">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Description / Problem Statement</label>
+        <textarea id="newDesc" class="w-full border rounded-lg px-3 py-2 text-sm h-32" placeholder="Describe the VOC, problem, and business justification..."></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">User Persona</label>
+          <input id="newPersona" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="e.g., Agentic Developer">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Priority</label>
+          <select id="newPriority" class="w-full border rounded-lg px-3 py-2 text-sm">
+            <option>Critical</option>
+            <option selected>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">VOC Quote (optional)</label>
+        <textarea id="newQuote" class="w-full border rounded-lg px-3 py-2 text-sm h-16" placeholder="Direct user quote if available..."></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Jira Issue Type</label>
+        <select id="newIssueType" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <option>Initiative</option>
+          <option>Feature</option>
+          <option>Epic</option>
+          <option>Story</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="hideAddModal()" class="px-4 py-2 border rounded-lg text-sm">Cancel</button>
+        <button onclick="addNewVoc()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium">Add Item</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const THEMES = [
+  {
+    id: 'ai',
+    name: 'AI Services',
+    icon: '🤖',
+    desc: 'Private/OnPrem Model Hosting (Models.corp, MOSAIC), OpenShift AI, Gemini API, Claude Code/Anthropic',
+    domains: ['Private Model Hosting', 'Public Models Hosting', 'Private/OnPrem GPU Hosting', 'MOSAIC Platform', 'AI Governance', 'Agentic Platform', 'MCP'],
+    jiraType: 'Initiative'
+  },
+  {
+    id: 'hosting',
+    name: 'Hosting and Platforms',
+    icon: '🏗️',
+    desc: 'IT Managed Public/Private Cloud, Bare Metal (Beaker, MetalX, ResourceHub), Data Center Management',
+    domains: ['IT Managed Public Cloud', 'IT Managed Private Cloud', 'Bare Metal', 'Data Center Management'],
+    jiraType: 'Initiative'
+  },
+  {
+    id: 'workload-tools',
+    name: 'Workload Tools (Developer Enablement)',
+    icon: '🛠️',
+    desc: 'Developer Tools & Pipelines, Monitoring & Logging, Dev Collab (DevHub), Automation',
+    domains: ['Developer Tools & Pipelines', 'Monitoring & Logging', 'Dev Collab', 'Automation'],
+    jiraType: 'Initiative'
+  },
+  {
+    id: 'iam',
+    name: 'IAM',
+    icon: '🔐',
+    desc: 'Lifecycle & Access Management, Authentication (SSO, 2FA, LDAP), Corporate Directory, PKI, Secrets Management',
+    domains: ['Lifecycle & Access Management', 'Authentication', 'Corporate Directory', 'PKI', 'Secrets Management'],
+    jiraType: 'Initiative'
+  },
+  {
+    id: 'financial',
+    name: 'Financial Services',
+    icon: '💰',
+    desc: 'Data Center Financial Insights, Cloud Spend (Cloudability), Cost Management & Reporting',
+    domains: ['Data Center Financial Insights', 'Cloud Spend', 'Cost Reporting'],
+    jiraType: 'Initiative'
+  },
+  {
+    id: 'core',
+    name: 'Core (Foundational & Ancillary)',
+    icon: '⚙️',
+    desc: 'Network, Storage, Database, OS, Application Components, ITSM, Console Server',
+    domains: ['Network', 'Storage', 'Database', 'OS', 'Application Components', 'ITSM'],
+    jiraType: 'Initiative'
+  }
+];
+
+let vocItems = [];
+let nextId = 1;
+
+function initData() {
+  const items = [];
+  const add = (title, desc, theme, source, extra = {}) => {
+    items.push({
+      id: nextId++,
+      title, desc, theme, source,
+      status: 'pending',
+      approved: false,
+      dupGroup: null,
+      mergeTarget: null,
+      jiraType: extra.jiraType || THEMES.find(t => t.id === theme)?.jiraType || 'Story',
+      persona: extra.persona || '',
+      quote: extra.quote || '',
+      statusUpdate: extra.statusUpdate || '',
+      nextSteps: extra.nextSteps || '',
+      date: extra.date || '',
+      domain: extra.domain || '',
+      isNew: false,
+      priority: extra.priority || 'Medium'
+    });
+  };
+
+  // ========================================
+  // AI SERVICES
+  // ========================================
+
+  // --- Private Model Hosting / Models.corp ---
+  add('Scale models.corp for Open-Weight Models', 'Scale out models.corp for open-weight models and make that really stellar and scale to a wide number of users. Make it easy to get an API key for more than just sandbox, host larger weight models, and allow Engineering to point agents at those models for both development use (e.g. via opencode or pi or even Claude Code), as well as production use (agents at scale).', 'ai', 'ai_requests + ai_voc_highlights', { jiraType: 'Epic', persona: 'Engineering', priority: 'Critical', date: '2026', domain: 'Private Model Hosting' });
+  add('Models.corp 3.0 & IT AI Platform Enhancements', 'Build a centralized AI engine with standard paths for safe model serving to accelerate roadmaps.\n\nActionable items:\n1. Priyanka Sharma to draft a comprehensive PRD\n2. Address GPU access and cost management\n3. Maintain a centralized spreadsheet for all AI platform user requirements', 'ai', 'ai_requests', { jiraType: 'Initiative', statusUpdate: '4/10: Priyanka to revise proposal to align with latest Agentic SDLC mandate', priority: 'Critical', date: '3/2 - 3/11/2026', domain: 'Private Model Hosting' });
+  add('Unified Model Initiative (models.corp & models.cloud)', 'Standardize access to Gemini and Claude via models.corp/models.cloud to create a single access point.\n\n1. Enable enterprise access to Vertex AI and integrate front end\n2. Define vision for models.cloud interface for all cloud models\n3. Integrate MX Tokens interface to manage access via LDAP instead of service accounts\n4. Verify capabilities of OCP and MOSAIC', 'ai', 'ai_requests', { jiraType: 'Epic', priority: 'High', date: '1/16 - 2/16/2026', domain: 'Private Model Hosting' });
+  add('Migrate models.corp to RHOAI', 'Backend migration >50% complete but encountering severe product issues: models running 3-4% slower, and K-server routing issues taking GPUs offline.', 'ai', 'ai_roadmap', { jiraType: 'Epic', statusUpdate: 'Backend: done. Front end: not started.', priority: 'High', domain: 'Private Model Hosting' });
+  add('models.corp Internet-Facing (SBIL431)', 'CEO-mandated requirement to make models accessible from the internet outside VPN. Working on risk mitigation.', 'ai', 'ai_roadmap', { jiraType: 'Epic', statusUpdate: '4/8: Will be worked in next sprint. Plan: 4/22 dev, 5/20 prod, Due: 6/3', priority: 'High', domain: 'Private Model Hosting' });
+  add('Poor Discoverability on models.corp', 'AI Platform Developers expressed a need for a simpler UI for models.corp that allows them to easily search and explore which models are available for their specific use cases.', 'ai', 'ai_voc_highlights', { jiraType: 'Story', quote: 'Need a simpler UI to search and explore available models', priority: 'Medium', domain: 'Private Model Hosting' });
+  add('Better API Key Management and Models.corp Migration', 'Known blocker requiring granular API key management and individual cost identification.\n\n1. Address existing tasks regarding key management\n2. Implement cost tracking via Models 2.0\n3. New flow for requesting environments via DevHub with ServiceNow approval', 'ai', 'ai_requests', { jiraType: 'Epic', priority: 'High', date: '1/16 - 1/28/2026', domain: 'Private Model Hosting' });
+  add('Resolve SSO Authentication Failures (models.corp)', 'Critical blocker where service accounts see password fields instead of SSO during Models.corp signup.', 'ai', 'ai_requests', { jiraType: 'Story', statusUpdate: 'Closed. Fixed but needs repatch if 3scale gets upgraded.', priority: 'Low', date: '3/25/2026', domain: 'Private Model Hosting' });
+
+  // --- Public Models Hosting (Claude) ---
+  add('Claude Code Service Accounts & Enterprise Access', 'Requesting GCP projects and service accounts for running Claude Code headless in SDLC pipelines. No blanket policy or automated provisioning process exists. Autonomous use cases must go through the AI Assessment (AIA) process.\n\nActionable: Establish a provisioning process following Global Engineering Evolution announcement.', 'ai', 'ai_requests_tracker_pc + ai_requests', { jiraType: 'Epic', statusUpdate: '4/29: Need more requirements/guidance from Josh Boyer/Engg', persona: 'Agentic Developer', priority: 'Critical', date: '3/18 - 3/23/2026', domain: 'Public Models Hosting' });
+  add('Claude User Onboarding Documentation', 'Documentation and written processes for obtaining approved Claude service accounts for agentic work are required immediately. Groups are currently blocked due to confusion over the process.', 'ai', 'ai_requests_tracker_pc', { jiraType: 'Story', statusUpdate: '4/29: Expected to take next 2 sprints to rework documentation', priority: 'High', date: '3/25/2026', domain: 'Public Models Hosting' });
+  add('Transition Claude to API-Only Model', 'To rein in public cloud costs, explore transitioning Claude to an API-only model (similar to Gemini setup). Move all conversational/interactive Claude usage into Cursor.', 'ai', 'ai_requests_tracker_pc', { jiraType: 'Story', statusUpdate: '4/29: Bring up to engg to get feedback', priority: 'Medium', date: '3/31/2026', domain: 'Public Models Hosting' });
+  add('Halt Anthropic/OpenAI Usage', 'Potential immediate halt of all work with Anthropic and OpenAI due to US Government/Department of War mandates regarding surveillance/targeting concerns.\n\nActionable: Remove ACLs from cloud projects and explore alternatives like Gemini Enterprise.', 'ai', 'ai_requests_tracker_pc + ai_requests', { jiraType: 'Story', statusUpdate: '4/15: No action item right now. Waiting for Legal decision', priority: 'High', date: '3/2/2026', domain: 'Public Models Hosting' });
+
+  // --- Public Models Hosting (Gemini) ---
+  add('Simplified Gemini API Access via Vertex Tokens', 'Develop interface for Vertex tokens instead of full GCP accounts. Integrate with ServiceNow for cost center approval and AIA code enforcement.', 'ai', 'ai_requests_tracker_pc + ai_requests', { jiraType: 'Epic', statusUpdate: '4/29: Unified model. Refer for IT PC Plans for AI services', priority: 'High', date: '1/26/2026', domain: 'Public Models Hosting' });
+  add('Process to Use Gemini API Through Google AI Studio', 'Received request for using Gemini API through Google AI Studio. Currently possible but not advertised.', 'ai', 'ai_requests_tracker_pc', { jiraType: 'Story', statusUpdate: 'Closed', priority: 'Low', date: '4/8/2026', domain: 'Public Models Hosting' });
+  add('Production Access Blockers (Gemini)', 'Developers reported that the Gemini API was only offered in sandbox or staging environments, forcing them to create their own GCP accounts just to gain production access.', 'ai', 'ai_voc_highlights', { jiraType: 'Story', persona: 'Agentic Developer', priority: 'High', domain: 'Public Models Hosting' });
+
+  // --- AI Governance & Access ---
+  add('Standardize Individual Associate Access Across AI Platforms', 'Mosaic Platform has more restrictive personal access policies (48-hour expirations) compared to 5 other internal AI platforms.\n\n1. Reverse the 48-hour limit for Mosaic sandbox access\n2. Update Mosaic sandbox forms to remove Sandbox AUP checkbox\n3. Develop a model clarifying standard needs for personal vs enterprise usage\n4. Work with Legal/Privacy to standardize processes', 'ai', 'ai_requests', { jiraType: 'Epic', persona: 'Data Scientist / AI Experimenter', priority: 'Critical', date: '3/12/2026', domain: 'AI Governance' });
+  add('48-Hour Sandbox Creating Shadow IT', 'The strict 48-hour limit on Mosaic environments is actively harming development. Users are taking the path of least resistance by building unapproved apps on Google AppScripts and dumping data into spreadsheets, causing massive Shadow IT and security risks.', 'ai', 'ai_voc_highlights', { jiraType: 'Story', quote: 'Users requesting a 60-day ephemeral sandbox to test agent viability before going through a 6-month production security review', persona: 'Agentic Developer', priority: 'Critical', domain: 'MOSAIC Platform' });
+  add('Path to Production / Unified AI Governance & Compliance Policy', 'Establish a standardized governance framework across Mosaic, Gemini, Watsonx, and N8N.\n\n1. Define a three-tiered system (Sandbox/Dev/Prod)\n2. Eliminate the 48-hour sandbox limit on Mosaic\n3. Vaughn to take mixed messaging/compliance loophole issues to AI Steering Committee', 'ai', 'ai_requests', { jiraType: 'Initiative', statusUpdate: '4/15: Part of it awaiting POC feedback. Tom prototyping an agent to assist with compliance documentation/process', priority: 'Critical', date: '2/16 - 3/24/2026', domain: 'AI Governance' });
+  add('Shared Responsibility Model for AI Services', 'RACI for AI and PC teams for AI services related work.', 'ai', 'ai_requests_tracker_pc + ai_requests', { jiraType: 'Story', statusUpdate: '4/29: Priyanka to draft the model and follow up with both teams', priority: 'Medium', date: '4/9/2026', domain: 'AI Governance' });
+  add('Sovereign AI Cloud for NAPS', 'Address requirements for North America Public Sector to use AI in GovCloud.\n\nAssess model availability in GovCloud; plan for serving self-hosted models where proprietary ones are unavailable; implement US-person only access controls.', 'ai', 'ai_requests_tracker_pc + ai_requests', { jiraType: 'Epic', statusUpdate: '4/29: Find more details - Priyanka', priority: 'High', date: '2026', domain: 'AI Governance' });
+  add('MCP Server Security (SBIL416)', 'Tom raised security concerns that MCP server lacks authentication identity passing to the backend, failing to meet Enterprise Security Standards.', 'ai', 'ai_roadmap', { jiraType: 'Story', statusUpdate: 'Security Concerns Flagged. Follow up with Peter Patnaik.', priority: 'High', domain: 'MCP' });
+  add('Centralized Hosting for Internal AI Apps', 'AI tools sprawling across uncontrolled environments. Need a centralized, production-ready hosting platform for vibe-coded internal apps with governance.', 'ai', 'dep_voc_highlights', { jiraType: 'Epic', quote: '"I feel that a centralized host for internal production apps will create less confusion and better user experience."', persona: 'Product Security', priority: 'High', date: '4/9/2026', domain: 'AI Governance' });
+  add('AI Reporting / Adoption Dashboards', 'Engineering managers blind to team AI adoption rates. Dataverse has broken access request forms.', 'ai', 'dep_voc_highlights', { jiraType: 'Story', quote: '"Is there reporting that management can look at to understand AI adoption?" When directed to Dataverse: "Submit Access Request is always grayed out."', persona: 'Engineering Manager', priority: 'High', date: '4/9/2026', domain: 'AI Governance' });
+  add('Consolidate and Update 2026 AI Roadmap', 'Existing roadmap is outdated. Revisit and revise, validating features, utilizing Jira as source of truth.', 'ai', 'ai_requests', { jiraType: 'Story', statusUpdate: 'In Progress', priority: 'Medium', date: '2/16/2026', domain: 'AI Governance' });
+
+  // --- Agentic Platform ---
+  add('Evolve AI Platform into Agentic AI Platform', 'Seth requested a plan to standardize the numerous AI agents being developed into an enterprise-grade agentic platform.\n\n1. Kieran to develop and present a plan\n2. Integrate agentic strategy into existing AI Platform PR FAQ\n3. Coordinate with other groups to ensure platform isn\'t developed in a silo', 'ai', 'ai_requests', { jiraType: 'Initiative', statusUpdate: '4/10: Plan pivoted from enterprise-grade platform to rapid, targeted POC. Keith and Rich standing up net-new cluster for agent development', persona: 'Agentic Developer', priority: 'Critical', date: '1/28/2026', domain: 'Agentic Platform' });
+  add('Agent Development Environment', 'Acknowledged that current platforms (OpenShift clusters, Mosaic, models.corp) do not fit what developers need to build agents fast. Must stand up a safe, ephemeral agent environment by June Innovation Day.', 'ai', 'ai_roadmap', { jiraType: 'Epic', statusUpdate: 'New Q2 Requirement. 4/8: Tom to draft a PRD for v1.0', priority: 'Critical', domain: 'Agentic Platform' });
+  add('Hosted Sandboxed Namespaces for Coding Agents', 'Hosted, sandboxed namespaces so people could run whatever coding agent they wanted in a place that isn\'t on their laptops. For people behind VPN using opencode or similar, no options exist.', 'ai', 'ai_requests + ai_voc_highlights', { jiraType: 'Epic', persona: 'Agentic Developer', priority: 'High', domain: 'Agentic Platform' });
+  add('MCP (Model Context Protocol) Platform', 'Establish an MCP platform for standardized, secure endpoints.\n\nCompare IBM MCP gateway with internal security requirements; document compliant patterns; build platform for multi-tenancy, rate limiting, and metrics.', 'ai', 'ai_requests', { jiraType: 'Epic', priority: 'High', date: '2026', domain: 'MCP' });
+  add('MCP Servers for Enterprise Knowledge Bases', 'Developers lack MCP servers to easily connect agents to internal knowledge bases like The Source or IT Toolbox.', 'ai', 'dep_voc_highlights', { jiraType: 'Story', quote: '"Has anyone found an MCP server that can read source.redhat.com? ... being able to read content via an MCP tool here would be nice."', persona: 'Agentic Developer', priority: 'High', date: '4/9/2026', domain: 'MCP' });
+  add('Local Hardware Crashing / Need OpenShift Templates', 'Users forced to run complex multi-agent systems locally, crashing laptops due to RAM limits. They requested a quick deploy button or self-service OpenShift pipeline for Python/Next.js agents.', 'ai', 'ai_voc_highlights', { jiraType: 'Story', persona: 'Architect', priority: 'High', domain: 'Agentic Platform' });
+  add('Agentic Workflow Enablement (CI/CD)', 'Engineering lead requested support for specialized agents in CI/CD. Priyanka taking this to AI Platform roadmap.', 'ai', 'influencing', { jiraType: 'Story', persona: 'Core Interop Engineer', priority: 'Medium', date: '2/11/2026', domain: 'Agentic Platform' });
+  add('Cursor Cloud Agents / Browser Feature Review', 'Users requesting access to Cursor browser feature and Cloud Agents (formerly Background Agents). Currently disabled because they do not fit existing AIA parameters and must undergo security review.', 'ai', 'ai_requests_tracker_pc', { jiraType: 'Story', statusUpdate: '4/29: Reach out to Bill Ryan', priority: 'Medium', date: '3/3/2026', domain: 'Agentic Platform' });
+  add('Cursor & MCP Source of Truth for Endpoints', 'Developers trying to adopt Cursor and MCP servers but no centralized, up-to-date source of truth for internal connection endpoints or server configurations.', 'ai', 'dep_voc_highlights', { jiraType: 'Story', quote: '"I am working in Cursor and I think I have an outdated MCP server. Is there a source of truth for the correct one?"', persona: 'AI Agent / Workflow Developer', priority: 'Medium', date: '4/9/2026', domain: 'MCP' });
+
+  // --- AI Model Evaluation & Tools ---
+  add('Evaluate and Host openwork and opencode Models', 'Erwan requesting external open-source models (Kimi K2.5, Nemotron 3) for sovereign AI demos. Determine what it takes to extend Gemini interface to include other providers.', 'ai', 'ai_requests_tracker_pc + ai_requests', { jiraType: 'Story', statusUpdate: 'Closed. Internal discussion concluded with 2 options.', priority: 'Medium', date: '2/16 - 3/26/2026', domain: 'Private Model Hosting' });
+  add('Analyze Agent Tool Migration to OpenShift', 'Move the Analyze Agent tool from individual laptops to IT OpenShift. ESS compliance required.', 'ai', 'ai_requests_tracker_pc + ai_requests', { jiraType: 'Story', statusUpdate: '4/29: Tom Benninger working with Pathfinders group', priority: 'Medium', date: '3/2/2026', domain: 'Private/OnPrem GPU Hosting' });
+  add('Improve Platform Speed and Performance (Docling)', 'Users report Docling is slow on the platform. Documentation confusion and login errors.\n\n1. Architect mitigations for latency\n2. Evaluate GCP (TPUs)\n3. Update DevHub links and fix Web UI login\n4. Standardize API-first approach', 'ai', 'ai_requests', { jiraType: 'Story', priority: 'Medium', date: '1/27 - 1/28/2026', domain: 'Private Model Hosting' });
+  add('Docling Access for Core Interop', 'Identified high-demand use case for document parsing. Priyanka will help get customers access to Docling.', 'ai', 'influencing', { jiraType: 'Story', priority: 'Medium', date: '2/11/2026', domain: 'Private Model Hosting' });
+  add('Testing GPTOSS 120B Model', 'Following Watson X Orchestrate deprecation of Llama models, test GPTOSS 120B. Stand up quantized (FP8) and non-quantized versions.', 'ai', 'ai_requests', { jiraType: 'Story', priority: 'Low', date: '2/9/2026', domain: 'Private Model Hosting' });
+  add('GPT-5 Enterprise Assessment', 'Evaluate need and cost model for GPT-5. Determine broad demand; conduct cost-benefit analysis; identify fastest compliant path (Azure/Bedrock).', 'ai', 'ai_requests', { jiraType: 'Story', priority: 'Low', date: '2026', domain: 'Public Models Hosting' });
+  add('Context and Control Issues (Granite 338B)', 'Some models offer poor performance for longer prompts and chat histories. Granite 338B "very hard to control in terms of it going berserk with output."', 'ai', 'ai_voc_highlights', { jiraType: 'Story', priority: 'Low', domain: 'Private Model Hosting' });
+  add('Future External Model Needs (Hugging Face)', 'Users will eventually need access to external models from Hugging Face for customer environment emulation or SQL generation tasks.', 'ai', 'ai_voc_highlights', { jiraType: 'Story', priority: 'Low', domain: 'Private Model Hosting' });
+  add('AI Platform Feature Recommendation Engine', 'Validated the need for a model recommendation engine. Customer confirmed automated guidance on which model to use would solve significant friction.', 'ai', 'influencing', { jiraType: 'Story', statusUpdate: 'Win', persona: 'Office of the CTO', priority: 'Medium', date: '2/17/2026', domain: 'Private Model Hosting' });
+  add('Need for Model Guidance and Customization', 'Users asking for direct connections with AI platform team for model guidance. Also requesting support for deploying custom ML models.', 'ai', 'ai_voc_highlights', { jiraType: 'Story', priority: 'Medium', domain: 'Private Model Hosting' });
+  add('Organizational Buy-in & AI Adoption', 'Major roadblock is gaining buy-in from teams that haven\'t used AI tools. Success relies on educating people to individualize tools and showing how tech augments daily tasks.', 'ai', 'ai_voc_highlights', { jiraType: 'Story', priority: 'Medium', domain: 'AI Governance' });
+  add('Jupyter Notebook Environment Availability', 'Users want to build and experiment with models using Jupyter Notebooks but don\'t know if IT provides a sanctioned environment.', 'ai', 'dep_voc_highlights', { jiraType: 'Story', quote: '"I want to check if we already have any self-hosted Jupyter Notebook setup or instance available for use?"', persona: 'Data Scientist / AI Experimenter', priority: 'Medium', date: '4/9/2026', domain: 'Private/OnPrem GPU Hosting' });
+
+  // ========================================
+  // HOSTING AND PLATFORMS
+  // ========================================
+
+  // --- Private/OnPrem GPU Hosting (Hardware) ---
+  add('GPU Capacity Planning & Upgrade (A100 to H100/H200)', 'Deep dive to understand GPU requirements for OpenShift AI and Instruct Lab R&D. Planned upgrade from A100 to H200 severely delayed because Amazon failed to deliver hardware to correct cluster location.', 'hosting', 'ai_requests_tracker_pc + ai_requests', { jiraType: 'Epic', statusUpdate: '4/29: WIP. Tom working on it.', priority: 'Critical', date: '1/12 - 1/22/2026', domain: 'Private/OnPrem GPU Hosting' });
+  add('Hardware Lifecycle Strategy (SBIL432/SBIL467)', 'Testing single H100 node to understand capabilities for large and quantized models. Will remain on roadmap for next few quarters.', 'hosting', 'ai_roadmap', { jiraType: 'Epic', statusUpdate: 'Completed (Testing single H100 node). Vendor dependency. H200 unavailable in our AWS AZ.', priority: 'High', domain: 'Data Center Management' });
+  add('RHOAI v3 Upgrade & LLMD (SBIL430/SBIL457)', 'Release postponed because there is no available upgrade path from older versions. Testing complete in dev, significant risk prevents rushing to prod.', 'hosting', 'ai_roadmap', { jiraType: 'Epic', statusUpdate: 'Pushed to Q2 2026. Plan: 5/20 Prod.', priority: 'High', domain: 'IT Managed Private Cloud' });
+  add('Upgrade OpenShift AI to Version 3.3', 'Update to latest stable version. Install in dev environments first; v2.25 usage will break as there is no migration path.', 'hosting', 'ai_requests', { jiraType: 'Story', priority: 'Medium', date: '1/12/2026', domain: 'IT Managed Private Cloud' });
+  add('RDU4 Dell Readiness', 'RDU4 AI rack arrivals delayed. Lab "technically available" but Dell systems (98% of lab) delayed.', 'hosting', 'dep_voc_detailed', { jiraType: 'Story', statusUpdate: 'Blocked / Delayed', persona: 'Engineering Portfolio Leader', priority: 'Medium', date: 'Late 2025/Early 2026', domain: 'Data Center Management' });
+  add('Platform Resiliency (SBIL433/SBIL468)', 'Established a plan to restore the platform within 24 hours (C2 criticality).', 'hosting', 'ai_roadmap', { jiraType: 'Story', statusUpdate: 'Complete', priority: 'Low', domain: 'IT Managed Private Cloud' });
+  add('Platform Right-Sizing (SBIL427)', 'Moving Shadowbot to VLM hosting. Releasing nodes, decommissioning models, investigating MIG time-slicing.', 'hosting', 'ai_roadmap', { jiraType: 'Story', statusUpdate: 'Complete', priority: 'Low', domain: 'IT Managed Private Cloud' });
+
+  // --- Bare Metal (Beaker, MetalX) ---
+  add('Metal X vs Beaker vs Testing Farm Clarity', 'Engineering groups requested information on limits, policies, and exact boundaries to plan utilization across Metal X, Beaker, and Testing Farm.', 'hosting', 'dep_voc_detailed', { jiraType: 'Epic', statusUpdate: 'In Progress. Share DevHub docs; host education session for XE leaders.', persona: 'Infra & Test Engineer', priority: 'High', date: 'Mar 2, 2026', domain: 'Bare Metal' });
+  add('Beaker 530+ Jobs Stuck / DB Overload', 'Beaker scheduler experiencing massive queues caused by excessive database queries and logging demands from specific user jobs.', 'hosting', 'dep_voc_detailed', { jiraType: 'Story', statusUpdate: 'In Progress. SRE to trace deadlock transactions.', persona: 'Infra & Test Engineer', priority: 'High', date: 'Feb-Mar 2026', domain: 'Bare Metal' });
+  add('Beaker Service Ownership Confusion', 'Constant IT reorganizations and lack of central knowledge bases make infrastructure a black box. When services break, users don\'t know who owns what.', 'hosting', 'dep_voc_highlights', { jiraType: 'Story', quote: '"The beaker team has reorged so many times... it is impossible for me to understand which service is owned by which team."', persona: 'Sustaining Engineering', priority: 'Medium', date: '4/9/2026', domain: 'Bare Metal' });
+  add('Beaker Dashboard Utilization Visibility', 'Test engineers lack granular visibility into hardware pool utilization, preventing them from identifying specific lab bottlenecks.', 'hosting', 'dep_voc_highlights', { jiraType: 'Story', quote: '"My request here would be to extend the dashboard to also show utilization, load and queue time for specific machine pools."', persona: 'Sustaining Engineering', priority: 'Medium', date: '4/9/2026', domain: 'Bare Metal' });
+  add('Beaker Development Use Case (Retirement Planning)', 'Various efforts to manage Testing use case for Beaker (Testing Farm, Metal X) but unclear what effort exists for Development use case.', 'hosting', 'influencing', { jiraType: 'Story', statusUpdate: 'Priyanka taking Steven\'s feature list to Metal X team', priority: 'Medium', date: '1/27/2026', domain: 'Bare Metal' });
+  add('vSphere9 VMs Failing to Power On', 'VMware machines on vSphere9 fail to power on following a recent environment upgrade (DCO-1306).', 'hosting', 'dep_voc_detailed', { jiraType: 'Story', statusUpdate: 'Pending. Triage DCO-1306 ticket.', persona: 'Infra & Test Engineer', priority: 'Medium', date: 'Mar 25, 2026', domain: 'IT Managed Private Cloud' });
+  add('MetalX x86 Awareness & Documentation', 'Need to communicate that MetalX is currently focused on BMaaS for GPUs (Project Voyager/AI), not general x86 capacity.', 'hosting', 'dep_voc_detailed', { jiraType: 'Story', statusUpdate: 'Pending Update', persona: 'Infra & Test Engineer', priority: 'Medium', date: 'Feb 27, 2026', domain: 'Bare Metal' });
+  add('MetalX Onboarding Documentation Gaps', 'New platform adopters lack fundamental how-to examples (kickstart templates) and basic operational knowledge (iDRAC credentials) in official DevHub docs.', 'hosting', 'dep_voc_highlights', { jiraType: 'Story', quote: '"I could not find any ISO file... Do you have any example of any kickstart file?"', persona: 'Hardware / Accelerator Engineer', priority: 'Medium', date: '4/9/2026', domain: 'Bare Metal' });
+  add('EMEA Presales Telco Lab Request', 'EMEA Presales Telco team needs their own dedicated hardware lab in a Red Hat data center. Have available funds and want to partner with Tech Platforms.', 'hosting', 'dep_voc_highlights', { jiraType: 'Story', quote: '"They do not want to go off and build something without us (Hurray!). We were their first stop for this request."', persona: 'Sales / Presales Telco Area (EMEA)', priority: 'Medium', date: '5/4/2026', domain: 'Bare Metal' });
+
+  // --- Cluster Platform / Private Cloud ---
+  add('Cluster Platform Parity (Resource Hub Decommission)', 'Users questioning why Resource Hub is being decommissioned before Cluster Platform reaches feature parity (missing OCP versions, SDN/OVN options, SSH access).', 'hosting', 'dep_voc_detailed', { jiraType: 'Epic', statusUpdate: 'In Progress. Review Jira ITRPS-326 feature requests.', persona: 'Infra & Test Engineer', priority: 'High', date: 'Jan-Mar 2026', domain: 'IT Managed Private Cloud' });
+  add('Cluster Platform Capabilities (Lost Features)', 'Decommissioning of Resource Hub removed shared clusters and direct SSH access. Users complaining about ESS compliance blocking rapid troubleshooting.', 'hosting', 'dep_voc_detailed', { jiraType: 'Story', statusUpdate: 'In Progress. Deliver hardened bastion host.', persona: 'Quick-Query Support Engineer', priority: 'High', date: 'Feb-Mar 2026', domain: 'IT Managed Private Cloud' });
+  add('OSP Migration Path (OpenStack Decommission)', 'OpenStack being decommissioned. IT recommends move to Cluster Platform, but CP chargeback model massively impacts budgets.', 'hosting', 'dep_voc_detailed', { jiraType: 'Epic', statusUpdate: 'Paused / In Progress', persona: 'Engineering Portfolio Leader', priority: 'High', date: 'Jan-Mar 2026', domain: 'IT Managed Private Cloud' });
+
+  // --- Data Center Management ---
+  add('Slow Turnaround on New Hardware Installation', 'Two labs hardware install escalations. Hardware sitting in RDU3 for months waiting for labs team to finish installing.', 'hosting', 'influencing', { jiraType: 'Story', statusUpdate: 'Win. Had to escalate twice.', priority: 'Medium', date: '1/27/2026', domain: 'Data Center Management' });
+  add('RDU2 Mainframes Exit', 'A plan needs to be made regarding getting two mainframes out of RDU2. Broad agreement the z15 in RDU2 can be decommed in CY27.', 'hosting', 'influencing', { jiraType: 'Story', statusUpdate: 'TBD', priority: 'Medium', date: '1/27/2026', domain: 'Data Center Management' });
+  add('Scale Labs Move', 'Zero interest in engaging with feedback. Standoff attitude expecting customer to solve their own problems.', 'hosting', 'influencing', { jiraType: 'Story', statusUpdate: 'Loss', priority: 'Low', date: '11/5/2025', domain: 'Data Center Management' });
+  add('RISC-V Hardware Support', 'RISC-V being setup as new supported ISA for RHEL. Brian A. engaged to find workable solutions for PoC. TECHPLAT-278.', 'hosting', 'influencing', { jiraType: 'Story', statusUpdate: 'Win', priority: 'Medium', date: '3/13/2026', domain: 'Bare Metal' });
+  add('Vera Rubin in Traditional Hyperscalers', 'Engineering keen to understand roadmaps for traditional hyperscalers\' offerings of Vera Rubin.', 'hosting', 'influencing + feature_requests', { jiraType: 'Story', statusUpdate: 'TBD', priority: 'Medium', date: '3/1/2026', domain: 'IT Managed Public Cloud' });
+  add('Competing Priorities on Sandbox Requirements', 'Competing priorities on Carl and Burr\'s sandbox requirements. TBD.', 'hosting', 'ai_requests', { jiraType: 'Story', statusUpdate: '4/15: Discovery work going on. Tom drafting v1.0 PRD for POC.', priority: 'Medium', domain: 'IT Managed Private Cloud' });
+
+  // ========================================
+  // WORKLOAD TOOLS (DEVELOPER ENABLEMENT)
+  // ========================================
+
+  // --- Monitoring & Logging ---
+  add('Sumo Logic vs. Datadog vs. SignalFx Confusion', 'Users migrating to Datadog want to know if they should still push metrics to SignalFx for net-new services or bypass it.', 'workload-tools', 'dep_voc_detailed', { jiraType: 'Epic', statusUpdate: 'Pending. Define onboarding path.', persona: 'Platform Adopter', priority: 'High', date: 'Mar 3, 2026', domain: 'Monitoring & Logging' });
+  add('Sumo Logic Training Material Missing', 'The self-paced eLearning link redirects to FAQ instead of actual training for fundamentals and API guides. Users don\'t know how to request access.', 'workload-tools', 'dep_voc_detailed + dep_voc_highlights', { jiraType: 'Story', statusUpdate: 'In Progress. Update Source page links.', quote: '"self-paced eLearning link takes me to a portal that\'s just an FAQ? I\'m not sure how to request access..."', persona: 'Application Developer', priority: 'High', date: 'Mar 24, 2026', domain: 'Monitoring & Logging' });
+  add('Splunk vs. Sumo Logic Routing (Split Endpoints)', 'Request for separate endpoints to forward logs only to Splunk or only to Sumo Logic to test log optimization safely.', 'workload-tools', 'dep_voc_detailed', { jiraType: 'Story', statusUpdate: 'Pending. Confirm feasibility with ITML team.', persona: 'Platform Adopter', priority: 'Medium', date: 'Mar 3, 2026', domain: 'Monitoring & Logging' });
+  add('Splunk-to-Sumo Migration Friction', 'Mass-emailed instructions do not match actual configuration of tracking spreadsheet, preventing teams from identifying their assets.', 'workload-tools', 'dep_voc_highlights', { jiraType: 'Story', quote: '"The email says Change View... BUT the IT Hybrid Cloud view is not listed."', persona: 'Application Developer', priority: 'High', date: '4/9/2026', domain: 'Monitoring & Logging' });
+  add('Sumo Logic + OpenShift Documentation', 'Developers migrating to Sumo Logic lack platform-specific guidance on how to bridge with OpenShift container infrastructure.', 'workload-tools', 'dep_voc_highlights', { jiraType: 'Story', quote: '"Wondering if there\'s any Sumo Logic documentation specific to OpenShift?"', persona: 'Application Developer', priority: 'Medium', date: '4/9/2026', domain: 'Monitoring & Logging' });
+
+  // --- Dev Collab (DevHub) ---
+  add('DevHub Scope Limitations (Enterprise Catalog)', 'Users and SREs want DevHub to map all enterprise service dependencies, not just Tech Platforms services.', 'workload-tools', 'dep_voc_detailed', { jiraType: 'Epic', statusUpdate: 'Pending Decision', persona: 'Platform Adopter / Architect', priority: 'Medium', date: 'Q1 2026', domain: 'Dev Collab' });
+  add('DevHub Onboarding Failures (400 Errors)', 'The DevHub import process fails silently or with generic 400 errors, leaving developers blind on how to fix catalog-info.yaml files.', 'workload-tools', 'dep_voc_highlights', { jiraType: 'Story', quote: '"Sadly it says just Error code 400... It would be great to at least show which resource definition caused the import to fail."', persona: 'Platform Adopter', priority: 'High', date: '4/9/2026', domain: 'Dev Collab' });
+  add('DevHub Workflow Migration (ServiceNow to DevHub)', 'Teams migrating complex onboarding workflows from ServiceNow to DevHub find it lacks essential operational features: request tracking, team dashboards, lifecycle management.', 'workload-tools', 'dep_voc_highlights', { jiraType: 'Story', quote: '"Custom Dynamic Plugin can mitigate our gaps more efficiently than Software Template + Orchestrator approach."', persona: 'Workflow Developer', priority: 'Medium', date: '4/9/2026', domain: 'Dev Collab' });
+  add('Self-Service Dev Cluster Provisioning', 'Developers building platform-level operators lack self-service provisioning for long-running development clusters, relying on manual ServiceNow requests.', 'workload-tools', 'dep_voc_highlights', { jiraType: 'Story', quote: '"Extreme friction in getting cluster permissions via SNOW."', persona: 'Platform Engineer', priority: 'High', date: '4/9/2026', domain: 'Dev Collab' });
+  add('Self-Service Dev Cluster Documentation', 'Developers redirected to new cluster environments by IT support but not provided with clear documentation on how to request access.', 'workload-tools', 'dep_voc_highlights', { jiraType: 'Story', quote: '"sure, is there any process documented that I can follow?"', persona: 'Platform Engineer / Operator Developer', priority: 'Medium', date: '4/9/2026', domain: 'Dev Collab' });
+
+  // --- Automation & Integrations ---
+  add('Duct-Tape Integrations for Core IT Systems', 'No seamless integration layer for agents to interact with ServiceNow or Salesforce. Users resorting to CSV reports and scheduled scripts from Google Drive.', 'workload-tools', 'ai_voc_highlights', { jiraType: 'Story', persona: 'Architect', priority: 'High', domain: 'Automation' });
+  add('Workflow Routing and Integrations (N8N, Slack)', 'Engineers need centralized tool routing servers (like N8N) for workflows, better document storage solutions, and read/search access to enterprise Slack API.', 'workload-tools', 'ai_voc_highlights', { jiraType: 'Story', priority: 'Medium', domain: 'Automation' });
+  add('UI Replacements & Shareability', 'Business Architects requesting new UIs to replace massive Excel calculators (up to 48 sheets). Desire ability to share tools via simple link.', 'workload-tools', 'ai_voc_highlights', { jiraType: 'Story', persona: 'Business Architect', priority: 'Medium', domain: 'Dev Collab' });
+  add('Automation Success Stories (43 Days Saved)', 'Automated process for updating renewal SKUs in Salesforce saved an estimated 43 days of manual work. Teams building competitive camaraderie.', 'workload-tools', 'ai_voc_highlights', { jiraType: 'Story', priority: 'Low', domain: 'Automation' });
+  add('CI/CD and Log Analysis (Agentic QE)', 'Core Interop Engineers trying to set up agentic workflows to automate quality checks, triage failed OpenShift CI tests, and classify failure causes.', 'workload-tools', 'ai_voc_highlights', { jiraType: 'Story', persona: 'Core Interop Engineer', priority: 'Medium', domain: 'Developer Tools & Pipelines' });
+
+  // --- Strategic Dev Enablement ---
+  add('Service Provider vs Consumer Framework', 'Transition Tech Platforms from passive gateway to strategic engineering partner with clear service-provider interface.', 'workload-tools', 'influencing', { jiraType: 'Initiative', priority: 'High', date: '3/10/2026', domain: 'Dev Collab' });
+  add('Standardising Service Documentation in GitLab', 'Many use cases for having/moving documentation to GitLab. Seth agrees on a standard in principle.', 'workload-tools', 'influencing', { jiraType: 'Story', statusUpdate: 'TBD. Polling service owners.', priority: 'Medium', date: '4/1/2026', domain: 'Developer Tools & Pipelines' });
+  add('Data Utilisation Metrics for Services', 'Engaging service owners on producing standard automated utilization metrics for incorporation into dashboard.', 'workload-tools', 'influencing', { jiraType: 'Story', statusUpdate: 'TBD. WIP.', priority: 'Medium', date: '4/1/2026', domain: 'Monitoring & Logging' });
+  add('Non-Standard Tooling Preferences (Rust, Dino)', 'Developers bypass standard golden path software, preferring Rust (detailed error messaging helps AI) and Dino JS runtime over Node.', 'workload-tools', 'ai_voc_highlights', { jiraType: 'Story', priority: 'Low', domain: 'Developer Tools & Pipelines' });
+  add('Configuration Hurdles (Endpoint URIs)', 'Core Interop Engineers had trouble with getting endpoint URIs correct and dealing with inconsistent casing requirements for the token bearer header.', 'workload-tools', 'ai_voc_highlights', { jiraType: 'Story', persona: 'Core Interop Engineer', priority: 'Low', domain: 'Developer Tools & Pipelines' });
+  add('Konflux Bandwidth and Support Issues', 'Agreed plan on improving bandwidth to Dallas site. Agreement across IT and Engineering about moving IBM Cloud support to C2.', 'workload-tools', 'influencing', { jiraType: 'Story', statusUpdate: 'Win', priority: 'Medium', domain: 'Developer Tools & Pipelines' });
+  add('Konflux Dependency Mapping', 'Agreement in principle from Eng leads to work on this. Gavin shared The Tool capabilities with Dennis Gregorovic.', 'workload-tools', 'influencing', { jiraType: 'Story', statusUpdate: 'TBD', priority: 'Medium', date: '11/4/2025', domain: 'Developer Tools & Pipelines' });
+
+  // ========================================
+  // IAM
+  // ========================================
+  add('Data Access Requires Red Hat SSO (Not Just OAuth)', 'Agent builders struggling to connect agents to enterprise data sources (Snowflake). Current OpenShift OAuth proxy doesn\'t provide Red Hat SSO key for row-level security.', 'iam', 'ai_voc_highlights', { jiraType: 'Story', persona: 'Agentic Developer', priority: 'High', domain: 'Authentication' });
+  add('Legacy LDAP Sunset Communication', 'Successfully socialized August 20th Legacy LDAP Sunset timeline at QBR.', 'iam', 'influencing', { jiraType: 'Story', statusUpdate: 'Win', priority: 'Medium', date: '2/9/2026', domain: 'Corporate Directory' });
+  add('Automated Auditing & Log Extraction', 'Internal teams dumping logs to S3 for compliance evidence, querying via Splunk. Need clear retention policies.', 'iam', 'dep_voc_detailed', { jiraType: 'Story', statusUpdate: 'Continue', persona: 'Security Analyst / Compliance', priority: 'Medium', date: 'Jan-Mar 2026', domain: 'Application-specific Services' });
+  add('Service Accounts for Public Cloud AI/Model Use', 'Global Engineering looking for easier entry method for using service accounts with Gemini and Claude. Website exists for Gemini API usage, how to do this for Claude projects?', 'iam', 'influencing', { jiraType: 'Story', statusUpdate: 'TBD', priority: 'High', date: '12/1/2025', domain: 'Lifecycle & Access Management' });
+
+  // ========================================
+  // FINANCIAL SERVICES
+  // ========================================
+  add('Active Modeling Cost Management & Reporting', 'Transition from passive cataloging to an active strategy for managing AI/ML costs.\n\n1. Develop framework for real-time cost reporting and showback/chargeback\n2. Investigate Claude Logging and BigQuery for individual Claude usage tracking\n3. Update PR FAQ to include cost visuals', 'financial', 'ai_requests', { jiraType: 'Initiative', priority: 'High', date: '1/19 - 3/30/2026', domain: 'Cost Reporting' });
+  add('Usage Cost Reporting / Token Tracking (SBIL428)', 'Enhancing cost reporting to track AI application costs. Moving into second phase of tracking tokens in and out; exposing individual use.', 'financial', 'ai_roadmap', { jiraType: 'Epic', statusUpdate: 'Pushed back indefinitely. Prioritize Models.corp and Mosaic usage/cost reporting.', priority: 'High', domain: 'Cost Reporting' });
+  add('Enable Detailed Individual Token Usage Logging for Claude', 'Vertex AI Claude Usage Tracking and Audit Limitations. Standard Vertex AI dashboard lacks a user column. Options like Cloud Logging or AI Gateway (e.g., LiteLLM) must be evaluated.', 'financial', 'ai_requests_tracker_pc', { jiraType: 'Story', statusUpdate: '4/8: Long term solutioning ongoing', priority: 'Medium', date: '3/25/2026', domain: 'Cost Reporting' });
+  add('AI Model Cost Transparency for Users', 'Users want to find performant, cost-effective models but cannot see cost differences between models like Granite and Google Gemini to make informed decisions.', 'financial', 'ai_voc_highlights + influencing', { jiraType: 'Story', quote: 'Customer requested relative cost comparisons between Gemini and Granite to incentivize cost-efficient model selection', persona: 'AI Experimenter', priority: 'Medium', domain: 'Cost Reporting' });
+
+  // ========================================
+  // CORE (FOUNDATIONAL & ANCILLARY)
+  // ========================================
+  add('Graph Database Standardization', 'Standard relational databases failing for RAG contexts. AI developers need validated, persistent OpenShift templates for graph databases (like Oxygraph).', 'core', 'ai_voc_highlights + ai_requests', { jiraType: 'Epic', priority: 'High', domain: 'Database' });
+  add('ServiceNow Routing Complexity', 'ServiceNow routing logic is overly complex and unnavigable for end-users, forcing them to hoard direct URLs just to submit a basic support ticket.', 'core', 'dep_voc_highlights', { jiraType: 'Story', quote: '"Finding the right team/route to file a ticket in SNOW has been terribly hard for me for several years."', persona: 'Test Engineer', priority: 'Medium', date: '4/9/2026', domain: 'ITSM' });
+  add('Business Sprawl & Data Curation', 'Urgent need to fix disorganized business states. Before agents can be built, specialists must manually curate data from up to 50 different places.', 'core', 'ai_voc_highlights', { jiraType: 'Story', priority: 'Medium', domain: 'Storage' });
+  add('Conserver Replacement', 'Conserver is minimally maintained with many issues. Tommy\'s team looking for customer engagement to find replacement.', 'core', 'influencing', { jiraType: 'Story', statusUpdate: 'Loss. BPS influence minimal.', priority: 'Low', date: '2/24/2026', domain: 'OS' });
+  add('Database Customer Survey', 'Anil approached about plan to send out surveys to Database customers. Advice centered on careful targeting of recipients.', 'core', 'influencing', { jiraType: 'Story', statusUpdate: 'Win', priority: 'Medium', date: '4/23/2026', domain: 'Database' });
+  add('Terraform (Engineering Inquiry)', 'Eyal enquired about IT plan around Terraform. Currently no plans. Martin interested in talking to Eyal.', 'core', 'influencing', { jiraType: 'Story', statusUpdate: 'Loss. Gone quiet.', priority: 'Low', date: '9/2/2025', domain: 'Automation' });
+  add('Sales Data Chatbots', 'Sales Representatives want to replace manual filter-value searches with natural language chatbots to access customer data.', 'core', 'ai_voc_highlights', { jiraType: 'Story', priority: 'Medium', domain: 'Database' });
+  add('Business Intelligence Extraction', 'AI Project Leads aiming to use AI to extract business intelligence from reports and connect customer needs to existing Jira issues.', 'core', 'ai_voc_highlights', { jiraType: 'Story', priority: 'Medium', domain: 'Database' });
+
+  vocItems = items;
+  identifyDuplicates();
+}
+
+function identifyDuplicates() {
+  const dupGroups = [
+    { group: 'dup-claude-access', ids: [], keywords: ['Claude Code Service Accounts', 'Claude User Onboarding'], reason: 'Both relate to Claude enterprise access and provisioning processes' },
+    { group: 'dup-sandbox-48hr', ids: [], keywords: ['48-Hour Sandbox', 'Standardize Individual Associate Access', 'Path to Production'], reason: 'All address the 48-hour sandbox limitation and standardized AI access governance' },
+    { group: 'dup-cost-tracking', ids: [], keywords: ['Active Modeling Cost Management', 'Usage Cost Reporting', 'Enable Detailed Individual Token', 'AI Model Cost Transparency'], reason: 'All relate to AI cost visibility, token tracking, and usage reporting' },
+    { group: 'dup-agent-env', ids: [], keywords: ['Evolve AI Platform into Agentic', 'Agent Development Environment', 'Hosted Sandboxed Namespaces'], reason: 'All address the need for an enterprise agentic development platform' },
+    { group: 'dup-gpu', ids: [], keywords: ['GPU Capacity Planning', 'Hardware Lifecycle Strategy'], reason: 'Both address GPU hardware procurement and lifecycle planning' },
+    { group: 'dup-models-corp', ids: [], keywords: ['Models.corp 3.0', 'Unified Model Initiative', 'Migrate models.corp to RHOAI', 'models.corp Internet-Facing'], reason: 'All relate to models.corp platform evolution and consolidation' },
+    { group: 'dup-sumo', ids: [], keywords: ['Sumo Logic Training Material', 'Splunk-to-Sumo Migration', 'Sumo Logic + OpenShift'], reason: 'All address Sumo Logic adoption, training, and migration friction' },
+    { group: 'dup-cluster', ids: [], keywords: ['Cluster Platform Parity', 'Cluster Platform Capabilities'], reason: 'Both address Cluster Platform feature gaps after Resource Hub decommission' },
+    { group: 'dup-devcluster', ids: [], keywords: ['Self-Service Dev Cluster Provisioning', 'Self-Service Dev Cluster Documentation'], reason: 'Both address lack of self-service paths for development clusters' },
+    { group: 'dup-halt', ids: [], keywords: ['Halt Anthropic/OpenAI', 'Transition Claude to API-Only'], reason: 'Both relate to restricting/transitioning Claude/Anthropic usage' },
+    { group: 'dup-gemini', ids: [], keywords: ['Simplified Gemini API Access', 'Process to Use Gemini API', 'Production Access Blockers (Gemini)'], reason: 'All address Gemini API access and provisioning' },
+    { group: 'dup-mcp', ids: [], keywords: ['MCP (Model Context Protocol) Platform', 'MCP Servers for Enterprise', 'MCP Server Security'], reason: 'All relate to MCP server infrastructure, security, and deployment' },
+    { group: 'dup-metalx-doc', ids: [], keywords: ['MetalX x86 Awareness', 'MetalX Onboarding Documentation'], reason: 'Both address MetalX documentation and communication gaps' },
+    { group: 'dup-docling', ids: [], keywords: ['Improve Platform Speed and Performance (Docling)', 'Docling Access for Core Interop'], reason: 'Both relate to Docling platform access and performance' },
+  ];
+
+  dupGroups.forEach(dg => {
+    vocItems.forEach(item => {
+      if (dg.keywords.some(kw => item.title.includes(kw))) {
+        dg.ids.push(item.id);
+        item.dupGroup = dg.group;
+        item.dupReason = dg.reason;
+      }
+    });
+  });
+}
+
+function getStats() {
+  const approved = vocItems.filter(i => i.status === 'approved').length;
+  const dups = vocItems.filter(i => i.dupGroup).length;
+  return { approved, dups, total: vocItems.length };
+}
+
+function updateStats() {
+  const s = getStats();
+  document.getElementById('statApproved').textContent = `${s.approved} Approved`;
+  document.getElementById('statDup').textContent = `${s.dups} Duplicates`;
+  document.getElementById('statTotal').textContent = `${s.total} Total`;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  if (tab === 'themes') renderThemes();
+  else if (tab === 'duplicates') renderDuplicates();
+  else if (tab === 'all') renderAll();
+  else if (tab === 'approved') renderApproved();
+  else if (tab === 'preview') renderJiraPreview();
+}
+
+function renderTicketCard(item, showTheme = false) {
+  const theme = THEMES.find(t => t.id === item.theme);
+  const statusClass = item.status === 'approved' ? 'approved' : item.status === 'rejected' ? 'rejected' : item.status === 'merged' ? 'merged' : item.dupGroup ? 'duplicate' : '';
+
+  return `
+  <div class="ticket-card ${statusClass} bg-white p-4 mb-3 shadow-sm" id="ticket-${item.id}" data-show-theme="${showTheme}">
+    <div class="flex items-start gap-3">
+      <div class="flex flex-col gap-2 pt-0.5 flex-shrink-0">
+        <button onclick="setStatus(${item.id},'approved')" class="approve-btn ${item.status === 'approved' ? 'active' : ''}" title="Approve">&#10003;</button>
+        <button onclick="setStatus(${item.id},'rejected')" class="reject-btn ${item.status === 'rejected' ? 'active' : ''}" title="Reject">&#10005;</button>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="ticket-title">${item.title}</div>
+        <div class="ticket-meta mb-2">
+          <span class="badge badge-type">#${item.id} ${item.jiraType}</span>
+          ${item.priority === 'Critical' ? '<span class="badge badge-critical">Critical</span>' : ''}
+          ${item.priority === 'High' ? '<span class="badge badge-high">High</span>' : ''}
+          ${item.domain ? `<span class="badge badge-domain">${item.domain}</span>` : ''}
+          ${item.dupGroup ? '<span class="badge badge-dup">Duplicate</span>' : ''}
+          ${item.isNew ? '<span class="badge badge-new">NEW</span>' : ''}
+          ${item.status === 'merged' ? `<span class="badge badge-merge">Merged &rarr; #${item.mergeTarget}</span>` : ''}
+          ${showTheme ? `<span class="badge badge-source">${theme?.name || ''}</span>` : ''}
+        </div>
+        <div class="text-xs text-gray-400 mb-2">${item.source}${item.date ? ' | ' + item.date : ''}</div>
+        <details>
+          <summary class="text-xs text-blue-600 font-medium cursor-pointer">View HATSTRAT-320 Description</summary>
+          <div class="desc-block mt-2">
+            ${renderHATSTRAT(item)}
+          </div>
+        </details>
+        ${item.dupGroup && item.status !== 'merged' ? renderMergeControls(item) : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderHATSTRAT(item) {
+  const theme = THEMES.find(t => t.id === item.theme);
+  let html = `<strong>Overview</strong>\n${item.desc}\n\n`;
+  html += `<strong>Goals</strong>\n`;
+  const goals = item.desc.split('\n').filter(l => l.match(/^\d+\./));
+  if (goals.length > 0) {
+    goals.forEach(g => { html += `  ${g}\n`; });
+  } else {
+    html += `  - Address the core problem described above\n  - Deliver measurable improvement for ${item.persona || 'stakeholders'}\n`;
+  }
+  html += `\n<strong>Requirements</strong>\n`;
+  html += `<table class="req-table"><tr><th>Requirement</th><th>Priority</th><th>Status</th></tr>`;
+  html += `<tr><td>${item.title}</td><td>${item.priority}</td><td>${item.statusUpdate || 'Not Started'}</td></tr></table>\n\n`;
+  if (item.quote) {
+    html += `<strong>Customer Voice</strong>\n<em>"${item.quote.replace(/"/g, '')}"</em>\n\n`;
+  }
+  if (item.persona) {
+    html += `<strong>User Persona</strong>\n${item.persona}\n\n`;
+  }
+  if (item.nextSteps) {
+    html += `<strong>Next Steps</strong>\n${item.nextSteps}\n\n`;
+  }
+  html += `<strong>Acceptance Criteria</strong>\n  - [ ] Solution deployed and validated\n  - [ ] Documentation updated\n  - [ ] Stakeholder sign-off received\n\n`;
+  html += `<strong>Service Group</strong>\n${theme?.name || item.theme}`;
+  if (item.domain) html += ` > ${item.domain}`;
+  html += `\n\n<strong>Source</strong>\n${item.source}`;
+  if (item.date) html += ` | Date: ${item.date}`;
+  return html;
+}
+
+function renderMergeControls(item) {
+  const siblings = vocItems.filter(v => v.dupGroup === item.dupGroup && v.id !== item.id && v.status !== 'merged');
+  if (siblings.length === 0) return '';
+  const options = siblings.map(s => `<option value="${s.id}">#${s.id} ${s.title.substring(0, 50)}</option>`).join('');
+  return `<div class="mt-2 flex items-center gap-2 text-xs">
+    <span class="text-yellow-700 font-medium">Merge into:</span>
+    <select class="merge-target-select" id="merge-select-${item.id}">${options}</select>
+    <button onclick="mergeItem(${item.id})" class="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-medium hover:bg-purple-200">Merge</button>
+    <button onclick="setStatus(${item.id},'rejected')" class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-medium hover:bg-red-200">Delete Instead</button>
+  </div>`;
+}
+
+function setStatus(id, status) {
+  const item = vocItems.find(i => i.id === id);
+  if (!item) return;
+  item.status = item.status === status ? 'pending' : status;
+  const card = document.getElementById(`ticket-${id}`);
+  if (card) {
+    const showTheme = card.dataset.showTheme === 'true';
+    card.outerHTML = renderTicketCard(item, showTheme);
+  }
+  updateStats();
+}
+
+function mergeItem(id) {
+  const item = vocItems.find(i => i.id === id);
+  const sel = document.getElementById(`merge-select-${id}`);
+  if (!item || !sel) return;
+  item.status = 'merged';
+  item.mergeTarget = parseInt(sel.value);
+  const target = vocItems.find(i => i.id === item.mergeTarget);
+  if (target) {
+    target.desc += `\n\n--- Merged from #${item.id}: ${item.title} ---\n${item.desc}`;
+    if (item.quote && !target.quote) target.quote = item.quote;
+  }
+  renderCurrentView();
+  updateStats();
+  showToast(`#${id} merged into #${item.mergeTarget}`, 'bg-purple-600');
+}
+
+let currentView = 'themes';
+function renderCurrentView() {
+  if (currentView === 'themes') renderThemes();
+  else if (currentView === 'duplicates') renderDuplicates();
+  else if (currentView === 'all') renderAll();
+  else if (currentView === 'approved') renderApproved();
+  else if (currentView === 'preview') renderJiraPreview();
+}
+
+function renderThemes() {
+  currentView = 'themes';
+  const main = document.getElementById('mainContent');
+  let html = '<div class="grid grid-cols-1 gap-4">';
+  THEMES.forEach(theme => {
+    const items = vocItems.filter(i => i.theme === theme.id && i.status !== 'merged');
+    const approved = items.filter(i => i.status === 'approved').length;
+    const dups = items.filter(i => i.dupGroup).length;
+    const domains = [...new Set(items.map(i => i.domain).filter(Boolean))];
+    html += `
+    <details class="theme-card bg-white shadow-sm">
+      <summary class="theme-summary">
+        <div class="theme-icon">${theme.icon}</div>
+        <div class="theme-info">
+          <h2>${theme.name}</h2>
+          <p class="text-xs text-gray-500">${theme.desc}</p>
+          <div class="flex flex-wrap gap-1 mt-2">
+            ${domains.map(d => `<span class="badge badge-domain">${d}</span>`).join('')}
+          </div>
+        </div>
+        <div class="theme-stats">
+          <span class="stat-box bg-gray-50 border border-gray-200">${items.length} items</span>
+          ${approved > 0 ? `<span class="stat-box bg-green-50 border border-green-200 text-green-700">${approved} approved</span>` : ''}
+          ${dups > 0 ? `<span class="stat-box bg-yellow-50 border border-yellow-200 text-yellow-700">${dups} dups</span>` : ''}
+          <button onclick="event.stopPropagation(); approveAll('${theme.id}')" class="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-xs font-medium">Approve All</button>
+          <span class="expand-arrow">&#9654;</span>
+        </div>
+      </summary>
+      <div class="px-5 pb-5 pt-2 border-t border-gray-100">
+        ${items.map(i => renderTicketCard(i)).join('')}
+      </div>
+    </details>`;
+  });
+  html += '</div>';
+  main.innerHTML = html;
+}
+
+function renderDuplicates() {
+  currentView = 'duplicates';
+  const main = document.getElementById('mainContent');
+  const groups = {};
+  vocItems.filter(i => i.dupGroup).forEach(item => {
+    if (!groups[item.dupGroup]) groups[item.dupGroup] = { items: [], reason: item.dupReason };
+    groups[item.dupGroup].items.push(item);
+  });
+
+  let html = '<h2 class="text-lg font-bold mb-4">Identified Duplicate Groups</h2>';
+  html += '<p class="text-sm text-gray-600 mb-4">Items below share similar scope and may be candidates for merging. Review each group and decide whether to merge or keep separate.</p>';
+
+  Object.entries(groups).forEach(([group, data]) => {
+    const activeItems = data.items.filter(i => i.status !== 'merged');
+    html += `
+    <div class="bg-white rounded-xl shadow-sm p-4 mb-4 border-l-4 border-yellow-400">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-bold text-sm text-yellow-800">${group.replace('dup-', '').replace(/-/g, ' ').toUpperCase()} (${activeItems.length} items)</h3>
+      </div>
+      <p class="text-xs text-gray-600 mb-3 italic">${data.reason}</p>
+      ${data.items.map(i => renderTicketCard(i, true)).join('')}
+    </div>`;
+  });
+
+  main.innerHTML = html;
+}
+
+function renderAll() {
+  currentView = 'all';
+  const main = document.getElementById('mainContent');
+  const active = vocItems.filter(i => i.status !== 'merged');
+  let html = `<h2 class="text-lg font-bold mb-4">All VOC Items (${active.length})</h2>`;
+  html += active.map(i => renderTicketCard(i, true)).join('');
+  main.innerHTML = html;
+}
+
+function renderApproved() {
+  currentView = 'approved';
+  const main = document.getElementById('mainContent');
+  const approved = vocItems.filter(i => i.status === 'approved');
+  let html = `<h2 class="text-lg font-bold mb-4">Approved for Jira (${approved.length})</h2>`;
+  if (approved.length === 0) {
+    html += '<p class="text-gray-500">No items approved yet. Go to the Service Group tab and approve items to push to Jira.</p>';
+  } else {
+    const byType = {};
+    approved.forEach(i => {
+      if (!byType[i.jiraType]) byType[i.jiraType] = [];
+      byType[i.jiraType].push(i);
+    });
+    Object.entries(byType).forEach(([type, items]) => {
+      html += `<h3 class="font-bold text-sm text-gray-700 mt-4 mb-2">${type}s (${items.length})</h3>`;
+      html += items.map(i => renderTicketCard(i, true)).join('');
+    });
+  }
+  main.innerHTML = html;
+}
+
+function renderJiraPreview() {
+  currentView = 'preview';
+  const main = document.getElementById('mainContent');
+  const approved = vocItems.filter(i => i.status === 'approved');
+  let html = `<h2 class="text-lg font-bold mb-4">Jira Push Preview (${approved.length} tickets)</h2>`;
+  if (approved.length === 0) {
+    html += '<p class="text-gray-500">No items approved yet.</p>';
+    main.innerHTML = html;
+    return;
+  }
+  html += '<p class="text-sm text-gray-600 mb-4">This is exactly what will be created in BPSPSM when you click "Push Approved to Jira".</p>';
+
+  const byTheme = {};
+  approved.forEach(i => {
+    if (!byTheme[i.theme]) byTheme[i.theme] = [];
+    byTheme[i.theme].push(i);
+  });
+
+  Object.entries(byTheme).forEach(([themeId, items]) => {
+    const theme = THEMES.find(t => t.id === themeId);
+    html += `<div class="bg-white rounded-xl shadow-sm p-4 mb-4">`;
+    html += `<h3 class="font-bold text-base mb-3">${theme?.icon || ''} ${theme?.name || themeId}</h3>`;
+    items.forEach(item => {
+      html += `<div class="border rounded-lg p-3 mb-2 text-sm">`;
+      html += `<div class="flex items-center gap-2 mb-1">`;
+      html += `<span class="font-mono text-xs text-gray-400">#${item.id}</span>`;
+      html += `<span class="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-medium">${item.jiraType}</span>`;
+      if (item.domain) html += `<span class="badge badge-domain">${item.domain}</span>`;
+      html += `<span class="font-semibold">${item.title}</span>`;
+      html += `</div>`;
+      html += `<div class="desc-block text-xs">${renderHATSTRAT(item)}</div>`;
+      html += `</div>`;
+    });
+    html += `</div>`;
+  });
+
+  html += `<div class="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-200">
+    <h3 class="font-bold text-sm mb-2">Push Configuration</h3>
+    <p class="text-xs text-gray-600 mb-2">Target: <strong>BPSPSM</strong> project | Parent: <strong>BPSPSM-52 (VoC Outcome)</strong></p>
+    <p class="text-xs text-gray-600">Hierarchy: Outcome (BPSPSM-52) &rarr; Initiative &rarr; Feature/Epic &rarr; Story</p>
+    <button onclick="pushToJira()" class="mt-3 px-4 py-2 bg-[#EE0000] text-white rounded-lg text-sm font-medium hover:bg-red-700">Push ${approved.length} Tickets to Jira</button>
+  </div>`;
+
+  main.innerHTML = html;
+}
+
+function approveAll(themeId) {
+  vocItems.filter(i => i.theme === themeId && i.status !== 'merged').forEach(i => i.status = 'approved');
+  renderCurrentView();
+  updateStats();
+  const theme = THEMES.find(t => t.id === themeId);
+  showToast(`All items in "${theme?.name}" approved`, 'bg-green-600');
+}
+
+function showAddModal() {
+  const sel = document.getElementById('newTheme');
+  sel.innerHTML = THEMES.map(t => `<option value="${t.id}">${t.icon} ${t.name}</option>`).join('');
+  document.getElementById('addModal').classList.add('show');
+}
+
+function hideAddModal() {
+  document.getElementById('addModal').classList.remove('show');
+}
+
+function addNewVoc() {
+  const title = document.getElementById('newTitle').value.trim();
+  const theme = document.getElementById('newTheme').value;
+  const desc = document.getElementById('newDesc').value.trim();
+  const persona = document.getElementById('newPersona').value.trim();
+  const priority = document.getElementById('newPriority').value;
+  const quote = document.getElementById('newQuote').value.trim();
+  const jiraType = document.getElementById('newIssueType').value;
+  const domain = document.getElementById('newDomain').value.trim();
+
+  if (!title || !desc) {
+    showToast('Title and description are required', 'bg-red-600');
+    return;
+  }
+
+  vocItems.push({
+    id: nextId++,
+    title, desc, theme, source: 'manually_added',
+    status: 'approved', approved: true,
+    dupGroup: null, mergeTarget: null,
+    jiraType, persona, quote, domain,
+    statusUpdate: '', nextSteps: '',
+    date: new Date().toLocaleDateString(),
+    isNew: true, priority
+  });
+
+  hideAddModal();
+  ['newTitle','newDesc','newPersona','newQuote','newDomain'].forEach(id => document.getElementById(id).value = '');
+  renderCurrentView();
+  updateStats();
+  showToast(`Added new VOC: "${title}"`, 'bg-blue-600');
+}
+
+function showToast(msg, bgClass) {
+  const toast = document.createElement('div');
+  toast.className = `toast ${bgClass}`;
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+async function pushToJira() {
+  const approved = vocItems.filter(i => i.status === 'approved');
+  if (approved.length === 0) {
+    showToast('No approved items to push', 'bg-yellow-600');
+    return;
+  }
+  const confirmed = confirm(`Push ${approved.length} approved tickets to BPSPSM?\n\nThis will create real Jira issues. Make sure you've reviewed all items.`);
+  if (!confirmed) return;
+  showToast(`Pushing ${approved.length} tickets to Jira... (this would call the API)`, 'bg-blue-600');
+  alert('Jira push is not yet connected. Use the Jira Preview tab to review what would be created, then we can connect the API when ready.');
+}
+
+// Init
+initData();
+updateStats();
+renderThemes();
+</script>
+</body>
+</html>

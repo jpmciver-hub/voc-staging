@@ -1,0 +1,1117 @@
+{
+  "sheets": {
+    "ai_requests_tracker_pc": {
+      "headers": [
+        "Request",
+        "Request Description and Actionable Items",
+        "Status Update",
+        "Next Steps",
+        "Date Reported"
+      ],
+      "rows": [
+        [
+          "Shared responsibility model for AI Services",
+          "RACI for AI and PC teams for AI services related work",
+          "4/29: Priyanka to draft the model and follow up with both teams",
+          "Initiate conversation with AI and PC Team",
+          "4/9/2026"
+        ],
+        [
+          "Claude Code Service Accounts & Enterprise Access",
+          "Requesting GCP projects and service accounts for running Claude Code headless in SDLC pipelines.\n\nThere is currently no blanket policy or automated provisioning process for granting service accounts to run Claude Code headlessly in CI/CD pipelines. Autonomous use cases must first go through the AI Assessment (AIA) process, after which IT can manually provide a service account. For the Sales organization, the manual approval process previously handled by Gwen Hamilton is being taken over by the AI Platforms team to scale access and verify cost center billing.\n\nActionable: Establish a provisioning process following Global Engineering Evolution announcement.",
+          "4/29: Need more requirements/ guidance from Josh Boyer/ Engg. rh-commit might be part of these requirements. it's set up but not being used currently",
+          "Follow up with PC team",
+          "3/18 - 3/23 2026"
+        ],
+        [
+          "Process to use gemini api through google ai studio",
+          "Received request from Christi for a user who could benefit from using gemini api through google ai studio. While it's possible, it's not something we advertise. As per Christi, leadership said we could move forward with getting this granted for Emily Fox",
+          "Explained AI Studio limitations to Christi to follow up with user. No more action items.Closed",
+          "Follow up with PC team",
+          "4/8/2026"
+        ],
+        [
+          "Claude: User Onboarding Documentation",
+          "Documentation and written processes for obtaining approved Claude service accounts for agentic work are required immediately. Groups are currently blocked due to confusion over the process for acquiring these necessary accounts.",
+          "4/29: Expected to take next 2 sprints to rework the documentation",
+          "Follow up with PC team",
+          "3/25/2026"
+        ],
+        [
+          "Transition Claude to an API-only model & move chat to Cursor",
+          "To rein in the explosion of public cloud costs, we need to explore the option of transitioning Claude to an API-only model, similar to the current setup for Gemini. This strategy would involve moving all conversational and interactive Claude usage into Cursor, which already accounts for the bulk of AI spending",
+          "4/29: Bring up to engg to get feedback",
+          "Follow up with AI and PC Team",
+          "3/31/2026"
+        ],
+        [
+          "Cursor Cloud Agents / Browser Feature Review",
+          "Users are requesting access to Cursor's browser feature and Cloud Agents (formerly Background Agents). Currently, Cloud Agents are purposely disabled because they do not fit the existing AIA parameters and must undergo a security review before they can be enabled for the enterprise",
+          "4/29: Reach out to Bill Ryan",
+          "Follow up with PC team",
+          "3/3/2026"
+        ],
+        [
+          "Evaluate and host 'openwork' and 'opencode' models",
+          "Erwan requesting external open-source models (Kimi K2.5, Nemotron 3) for sovereign AI demos. \n\nActionable: Priyanka to interview Arvin regarding hardware costs; determine what it takes to extend Gemini interface to include other providers.",
+          "4/7: Internal discussion concluded with 2 potential options. Meeting scheduled with Erwan to walk him through them\n\n3/30: Tom is OOO until Apr 3rd. Priyanka scheduled meeting with him, Razique, Jon, and Stevie on 4/7",
+          "Meeting scheduled with Erwan on 4/9 to walthrough the options",
+          "2/16 - 3/26 2026"
+        ],
+        [
+          "Enable detailed individual token usage logging for Claude in GCP",
+          "Vertex AI Claude Usage Tracking and Audit Limitations- The standard Vertex AI dashboard lacks a user column. Options like Cloud Logging or an AI Gateway (e.g., LiteLLM) must be evaluated to get better visibility into individual usage.",
+          "4/8: Long term solutioning ongoing",
+          "Follow up with PC team",
+          "3/25/2026"
+        ],
+        [
+          "Identify who in Legal/Privacy pushed back on detailed logging",
+          "Vertex AI Claude Usage Tracking and Audit Limitations- Advanced BigQuery logs that return exact token consumption are disabled for privacy reasons. Chris W and Tony want to challenge this to get individual data.",
+          "Closed",
+          "Follow up with PC team",
+          "3/26/2026"
+        ],
+        [
+          "Halt Anthropic/OpenAI Usage",
+          "Potential for an immediate halt of all work with Anthropic and OpenAI due to US Government/Department of War mandates regarding surveillance/targeting concerns. \n\nActionable item: Remove access control lists (ACLs) from cloud projects and explore alternatives like Gemini Enterprise.",
+          "Paused\n\n3/30: Is this still relevant?",
+          "Follow up with PC Team",
+          "3/2/2026"
+        ],
+        [
+          "Analyze Agent Tool Migration",
+          "Move the 'Analyze Agent' tool from individual laptops to IT OpenShift. \n\nActionable item: Tom B working to assist with transition; ESS compliance required immediately.",
+          "4/29: Tom Benninger is working with Pathfinders group, follow up with Tom on the status ",
+          "Follow up with PC Team",
+          "3/2/2026"
+        ],
+        [
+          "Simplified Gemini API Access via Vertex Tokens",
+          "Develop interface for Vertex tokens instead of full GCP accounts. \n\nActionable: Integrate with ServiceNow for cost center approval and AIA code enforcement.",
+          "4/29: Unified model. \n\nRefer for IT PC Plans for AI services here",
+          "Follow up with PC Team",
+          "1/26/2026"
+        ],
+        [
+          "GPU Capacity Planning & Upgrade",
+          "Deep dive to understand GPU requirements for OpenShift AI and Instruct Lab R&D. Researching upgrading A100s to H100/H200. \n\nCOntext: The planned upgrade from A100 to H200 GPUs was severely delayed because Amazon failed to deliver the new hardware to the correct cluster location. To maintain cost savings, we'll need to renew the existing A100 reservations, pushing the hardware transition to June/July. As a workaround for vendor availability issues, the team is testing a multi-AZ (Availability Zone) configuration for OpenShift, ensuring they can secure H100/H200 hardware wherever Amazon places it within the region\n\nAction: Meet with Sherrod; complete data collection by end of sprint to decide before reservations expire.",
+          "4/29: WIP. Tom is working on it. How do we plan to collect the user feedback on a regular basis",
+          "Follow up with AI and PC Team",
+          "1/12 - 1/22 2026"
+        ],
+        [
+          "Sovereign AI Cloud for NAPS",
+          "Address requirements for North America Public Sector (NAPS) to use AI in GovCloud. \n\nActionable items: Assess model availability in GovCloud; plan for serving self-hosted models where proprietary ones are unavailable; implement US-person only access controls.",
+          "4/29: Find more details- Priyanka",
+          "Follow up with AI and PC Team",
+          "2026"
+        ]
+      ]
+    },
+    "ai_requests": {
+      "headers": [
+        "Request",
+        "Request Description and Actionable Items",
+        "Status Update",
+        "Next Steps",
+        "Date",
+        "Status",
+        "Notes"
+      ],
+      "rows": [
+        [
+          "Feature request by Engineering (Josh Boyer and Sudha Ponnaganti)",
+          "Scale out models.corp for open-weight models and make that really stellar and scale to a wide number of users.  make it easy to get an API key for more than just sandbox, host larger weight models, and allow Engineering to point agents at those models for both development use (e.g. via opencode or pi or even Claude Code), as well as production use (agents at scale)"
+        ],
+        [
+          "Feature request by Engineering (Josh Boyer and Sudha Ponnaganti)",
+          "Hosted, sandboxed namespaces so people could run whatever coding agent they wanted in a place that isn't on their laptops. for Codex and Claude Code, first party access gives us some of those options. For people that need to work behind the VPN or want to use opencode or similar, they don't really have that right now (or local teams are standing it up on their own)."
+        ],
+        [],
+        [],
+        [
+          "Competing priorities on Carl and Burr's sandbox requirements",
+          "TBD. Refer document",
+          "4/15: Discovery work going on",
+          "Tom drafting a v1.0 PRD for POC"
+        ],
+        [
+          "Shared responsibility model for AI Services",
+          "RACI for AI and PC teams for AI services related work",
+          "4/15: Start the effort to build a RACI",
+          "Initiate conversation with AI and PC Team",
+          "4/9/2026",
+          "On Hold"
+        ],
+        [
+          "Establish AI database drivers and graph database support",
+          "Database team receiving requests for graph and vector databases for RAG. \n\nActionable items: Gavin Edwards to ask DB team to formally articulate problem; Priyanka to check Velocity tracker for similar requests.",
+          "4/15: Vector db- Customers building the database services themselves (Shadow IT). \nGraph db- Customers may be running their own. \nDB team is doing a POV and POC for graph db management\n\n3/30: Brought up in Velocity AI Sync. A follow up discussion to be scheduled by Ramky with Priyanka. ",
+          "Cluster scanning results- Follow up with Kieran\n\nRamky to schedule the meeting",
+          "3/26/2026"
+        ],
+        [
+          "Resolve SSO Authentication Failures",
+          "Critical blocker where service accounts see password fields instead of SSO during Models.corp signup. \n\nActionable items: Resolve DEAI-1250; implement fix by early April to allow onboarding of enterprise accounts.",
+          "4/15: Fixed but the solution will need to be repatched if 3 scale gets upgraded\n\nService account names (length) should be limited and can be embedded in the service account form so users do not have long service account names",
+          "Validate if lengthy names issue is resolved too\n\nFollow up with AI team",
+          "3/25/2026",
+          "Closed"
+        ],
+        [
+          "Claude Code Enterprise Access",
+          "Requesting GCP projects and service accounts for running Claude Code headless in SDLC pipelines. Also requesting individual access for Consulting Operations.\n\nActionable: Establish a provisioning process following Global Engineering Evolution announcement.",
+          "4/15: Mason's team manages this (POC: Peter Patnaik) and PC executes. Preferably, AI team should own it",
+          "Follow up discussion with AI Team on the solutioning\n\nFollow up with Brian Cinque re: ownership of the process\n\nFollow up with PC team",
+          "3/18 - 3/23/2026",
+          "Closed"
+        ],
+        [
+          "Standardize individual associate access across AI platforms",
+          "The request aims to solve the problem where Mosaic Platform has more restrictive personal access policies (48-hour expirations) compared to 5 other internal AI platforms. \n\nActionable items include: \n1. Reverse the 48-hour limit for Mosaic sandbox access\n2. Update Mosaic sandbox forms to remove the Sandbox AUP checkbox\n3. Develop a model clarifying standard needs for personal vs enterprise usage\n4. Work with Legal/Privacy to standardize processes around usage model",
+          "4/15: Connect to row 2. Wait till POC is complete",
+          "Follow up with AI team",
+          "3/12/2026"
+        ],
+        [
+          "Models.corp 3.0 & IT AI Platform Enhancements",
+          "Build a centralized AI engine with standard paths for safe model serving to accelerate roadmaps. \n\nActionable items: 1. Priyanka Sharma to draft a comprehensive Product Requirements Document (PRD) \n2. Address GPU access and cost management \n3. Maintain a centralized spreadsheet for all AI platform user requirements (independent of 3.0 proposal)",
+          "4/10: Priyanka to revise the proposal to align with the latest Agentic SDLC mandate\n\n3/9: Priyanka drafted the proposal. Shared with AI and PC teams for review. Got initial feedback from the PC team which was incorporated",
+          "Awaiting doc updates- Priyanka",
+          "3/2 - 3/11/2026"
+        ],
+        [
+          "Halt Anthropic/OpenAI Usage",
+          "Immediate halt of all work with Anthropic and OpenAI due to US Government/Department of War mandates regarding surveillance/targeting concerns. \n\nActionable item: Remove access control lists (ACLs) from claude projects and explore alternatives like Gemini Enterprise.",
+          "4/15: No action item right now. Waiting for Legal's decision\n\n3/30: Is this still relevant?",
+          "Follow up with PC Team- How much work will it be to turn Calude off, if needed",
+          "3/2/2026"
+        ],
+        [
+          "Analyze Agent Tool Migration",
+          "Move the Analyze Agent tool from individual laptops to IT OpenShift. \n\nActionable item: AI team to support the working group to host new models and hardware capacity",
+          "",
+          "AI team to continue to support the working group to host new models and hardware capacity",
+          "3/2/2026",
+          "In Progress"
+        ],
+        [
+          "Evaluate and host 'openwork' and 'opencode' models",
+          "Arvin/Erwan requesting external open-source models (Kimi K2.5, Nemotron 3) for sovereign AI demos. Actionable: Priyanka to interview Arvin regarding hardware costs; determine what it takes to extend Gemini interface to include other providers.",
+          "4/7: Internal discussion concluded with 2 potential options. Meeting scheduled with Erwan to walk him through them\n\n3/30: Tom is OOO until Apr 3rd. Priyanka scheduled meeting with him, Razique, Jon, and Stevie on 4/7",
+          "Follow up with AI and PC Team",
+          "2026/02/16 - 2026/03/26",
+          "Closed"
+        ],
+        [
+          "Path to production/ Unified AI Governance and Compliance Policy",
+          "Establish a standardized governance framework across Mosaic, Gemini, Watsonx, and N8N. Priyanka argued that AI application security policies should follow established non-AI rules. \n\nActionable items: \n1. Define a three-tiered system (Sandbox/Dev/Prod) \n2. Eliminate the 48-hour sandbox limit on Mosaic \n3. Vaughn to take mixed messaging/compliance loophole issues to the AI Steering Committee",
+          "4/15: Part of it awaiting POC feedback. Tom prototyping an agent to assist with compliance documentation/process\n\n3/23: Working session notes",
+          "Testing the agent\n\nFollow up with AI team and Velocity AI",
+          "2/16 - 3/24/2026"
+        ],
+        [
+          "Consolidate and update 2026 AI roadmap",
+          "Existing roadmap is outdated. \n\nActionable items: Revisit and revise the roadmap, validating features, and utilizing Jira as the ultimate source of truth",
+          "",
+          "Follow up with AI Team",
+          "2/16/2026",
+          "In Progress"
+        ],
+        [
+          "Testing GPTOSS 120B model",
+          "Following Watson X Orchestrate's deprecation of Llama models, test GPTOSS 120B. \n\nActionable items: Follow up with Mog on requirements, stand up quantized (FP8) and non-quantized versions, and evaluate performance across multiple A100 GPUs.",
+          "",
+          "Follow up with AI Team",
+          "2/9/2026"
+        ],
+        [
+          "Evolve AI Platform into an Agentic AI Platform",
+          "Seth requested a plan to standardize the numerous AI agents being developed across the board into an enterprise-grade agentic platform. \n\nActionable items: \n1. Kieran to develop and present a plan. \n2. Integrate the agentic strategy into the existing AI Platform PR FAQ -- Priyanka\n3. Coordinate with other groups (e.g., Carl's group) to ensure the platform isn't developed in a silo",
+          "4/10: Plan has pivoted from building an enterprise-grade platform right out of the gate to executing a rapid, targeted POC. Keith and Rich are standing up a net-new  cluster dedicated specifically to agent development\n\n2/15: Kieran said it's not on AI roadmap anymore",
+          "Close the loop with AI team",
+          "1/28/2026",
+          "In Progress"
+        ],
+        [
+          "Improve Platform Speed and Performance (Docling)",
+          "Users report Docling is slow on the platform. Docling has gone GA but has documentation confusion and login errors. \n\nActionable items: \n1. Architect mitigations for latency\n2. Evaluate GCP (TPUs) \n3. Update DevHub links and fix Web UI login \n4. Standardize API-first approach",
+          "",
+          "Follow up with AI Team",
+          "1/27 - 1/28/2026"
+        ],
+        [
+          "Simplified Gemini API Access via Vertex Tokens",
+          "Develop interface for Vertex tokens instead of full GCP accounts. \n\nActionable: Integrate with ServiceNow for cost center approval and AIA code enforcement.",
+          "",
+          "Follow up with PC Team",
+          "1/26/2026"
+        ],
+        [
+          "Active Modeling Cost Management & Reporting",
+          "Transition from passive cataloging to an active strategy for managing AI/ML costs. \n\nActionable items: \n1. Develop framework for real-time cost reporting and showback/chargeback\n2. Investigate Claude Logging and BigQuery for individual Claude usage tracking\n3. Update PR FAQ to include cost visuals",
+          "",
+          "Follow up with AI Team",
+          "1/19 - 3/30/2026"
+        ],
+        [
+          "Unified Model Initiative (models.corp & models.cloud)",
+          "Standardize access to Gemini and Claude via models.corp/models.cloud to create a single access point. Actionable items: \n\n1. Enable enterprise access to Vertex AI and integrate front end\n2. Define vision for 'models.cloud' interface for all cloud models\n3. Integrate MX Tokens interface to manage access via LDAP instead of service accounts\n4. Verify capabilities of OCP and MOSAIC",
+          "",
+          "Follow up with AI Team",
+          "1/16 - 2/16/2026"
+        ],
+        [
+          "Better API Key Management and Models.corp Migration",
+          "known blocker requiring granular API key management and individual cost identification. \n\nActionable items: \n1. Address existing tasks regarding key management\n2. Implement cost tracking via Models 2.0\n3. New flow for requesting environments via DevHub with ServiceNow approval",
+          "",
+          "Follow up with AI Team",
+          "1/16 - 1/28/2026"
+        ],
+        [
+          "GPU Capacity Planning & Upgrade",
+          "Deep dive to understand GPU requirements for OpenShift AI and Instruct Lab R&D. Researching upgrading A100s to H100/H200. Action: Meet with Sherrod; complete data collection by end of sprint to decide before reservations expire.",
+          "4/15: Connected to row 11",
+          "Follow up with AI and PC Team",
+          "1/12 - 1/22/2026"
+        ],
+        [
+          "Upgrade OpenShift AI to Version 3.3",
+          "Update to latest stable version. \n\nActionable: Install in dev environments first to allow user validation; 2.25 usage will break as there is no migration path",
+          "",
+          "Follow up with AI Team",
+          "1/12/2026"
+        ],
+        [
+          "MCP (Model Context Protocol) Platform",
+          "Establish an MCP platform for standardized, secure endpoints. \n\nActionable items: Compare IBM MCP gateway with internal security requirements; document compliant patterns; build platform for multi-tenancy, rate limiting, and metrics",
+          "",
+          "Follow up with AI Team",
+          "2026"
+        ],
+        [
+          "Sovereign AI Cloud for NAPS",
+          "Address requirements for North America Public Sector (NAPS) to use AI in GovCloud. Actionable items: Assess model availability in GovCloud; plan for serving self-hosted models where proprietary ones are unavailable; implement US-person only access controls.",
+          "",
+          "Follow up with AI and PC Team",
+          "2026"
+        ],
+        [
+          "GPT-5 Enterprise Assessment",
+          "Evaluate need and cost model for GPT-5. \n\nActionable items: Determine broad demand; conduct cost-benefit analysis; identify fastest compliant path (Azure/Bedrock) rather than direct contract",
+          "",
+          "Follow up with AI Team",
+          "2026"
+        ]
+      ]
+    },
+    "ai_voc_highlights": {
+      "headers": [
+        "VOC Highlight",
+        "Details",
+        "Questions, if any",
+        "Updates, if any"
+      ],
+      "rows": [
+        [
+          "Open-weight models",
+          "Scale out models.corp for open-weight models and make that really stellar and scale to a wide number of users.  make it easy to get an API key for more than just sandbox, host larger weight models, and allow Engineering to point agents at those models for both development use (e.g. via opencode or pi or even Claude Code), as well as production use (agents at scale)"
+        ],
+        [
+          "",
+          "Hosted, sandboxed namespaces so people could run whatever coding agent they wanted in a place that isn't on their laptops. for Codex and Claude Code, first party access gives us some of those options. For people that need to work behind the VPN or want to use opencode or similar, they don't really have that right now (or local teams are standing it up on their own)."
+        ],
+        [
+          "The 48-Hour sandbox is creating shadow IT",
+          "The strict 48-hour limit on Mosaic environments is actively harming development. Users stated it takes longer than two days just to work a project from idea to deployment. Because official environments die so quickly, business users are taking the \"path of least resistance\" by building unapproved apps on Google AppScripts and dumping data into spreadsheets, causing massive Shadow IT and security risks. Users are requesting a 60-day ephemeral sandbox to test agent viability before going through a 6-month production security review"
+        ],
+        [
+          "Local hardware is crashing / need OpenShift templates",
+          "Users are forced to run complex, multi-agent systems locally, which repeatedly crashes their laptops due to RAM limits. They overwhelmingly prefer to deploy on OpenShift for its flexibility, but lack an easy way onto the platform. They requested a quick deploy button or self-service OpenShift pipeline specifically for Python/Next.js agents"
+        ],
+        [
+          "Data access requires Red Hat SSO (Not just OAUTH)",
+          "Agent builders are struggling to connect their agents to enterprise data sources (like Snowflake). The current OpenShift OAUTH proxy does not provide the Red Hat SSO key required to enforce row-level security on external database"
+        ],
+        [
+          "Duct-Tape integrations for core IT systems",
+          "Because there is no seamless integration layer for agents to interact with production systems like ServiceNow or Salesforce, users are resorting to painful workarounds, such as generating automated CSV reports and running scheduled scripts to pull them from Google Drive"
+        ],
+        [
+          "Graph Database Standardization",
+          "Standard relational databases are failing for RAG contexts. AI Developers need validated, persistent OpenShift templates for graph databases (like Oxygraph) to build AI Wikipedias"
+        ],
+        [
+          "Production Access Blockers",
+          "Developers reported that the Gemini API was only offered in sandbox or staging environments, forcing them to create their own GCP accounts just to gain production access"
+        ],
+        [
+          "Configuration Hurdles",
+          "Core Interop Engineers experienced trouble during initial setup, specifically with getting endpoint URIs correct and dealing with inconsistent casing requirements for the token bearer header"
+        ],
+        [
+          "Poor Discoverability",
+          "AI Platform Developers expressed a need for a simpler UI for models.corp that allows them to easily search and explore which models are available for their specific use cases"
+        ],
+        [
+          "Context and Control Issues",
+          "Users noted that some models offered poor performance for longer prompts and chat histories. Additionally, an AI Project Lead reported that the Granite 338B model was \"very, very hard to control in terms of it going berserk with output\" compared to Gemini"
+        ],
+        [
+          "Blind to Costs",
+          "Users want to find performant, cost-effective models, but they currently cannot see the cost differences between models like Granite and Google Gemini to make informed decisions"
+        ],
+        [
+          "Need for Guidance and Customization",
+          "Users are asking for direct connections with technical members of the AI platform team to receive model guidance. They also specifically requested that the platform support the deployment of their own custom ML models"
+        ],
+        [
+          "Sales Data Chatbots",
+          "This is more of a goal than pain point:\n\nSales Representatives want to replace manual filter-value searches with natural language chatbots to access customer data easily"
+        ],
+        [
+          "CI/CD and Log Analysis",
+          "Core Interop Engineers are trying to set up agentic workflows to automate quality checks, triage failed OpenShift CI tests, and classify failure causes using log ingestion, though they noted that parsing complex OpenShift CI YAML configurations remains a heavy burden"
+        ],
+        [
+          "Business Intelligence Extraction",
+          "This is more of a goal than pain point:\n\nAI Project Leads are aiming to use AI to extract business intelligence from reports and connect those customer needs directly to existing Jira issues"
+        ],
+        [
+          "Workflow Routing and Integrations",
+          "Engineers expressed the need for centralized tool routing servers (like N8N) to handle workflows, better solutions for organizing notes/document storage, and read/search access to the enterprise Slack API"
+        ],
+        [
+          "Sandbox Success & Rapid Iteration",
+          "Users praised Mosaic for enabling quick iteration and faster deployments than the Developer Sandbox, proving OpenShift is a viable platform for deploying graph databases at scale. Developers also reported going from a raw idea to a deployed, fully working solution in about an hour, aided by Claude's strong knowledge of Kubernetes."
+        ],
+        [
+          "Non-Standard Tooling Preferences",
+          "Developers frequently bypass standard golden path software, instead preferring tools like Rust, as its detailed error messaging helps the AI correct itself during coding. Users also prefer the Dino JavaScript runtime over Node for better web API integration. Complex agents, like a Chief of Staff agent, are being successfully built using Python, Next.js, and Cursor."
+        ],
+        [
+          "Organizational Buy-in & AI Adoption",
+          "A major roadblock is gaining organizational buy-in from teams that have not yet used AI tools like Gemini. Successful AI adoption relies on educating people to individualize the tools, showing them how the technology can augment their specific daily remedial tasks."
+        ],
+        [
+          "Business Sprawl & Data Curation",
+          "Users highlighted the urgent need to fix disorganized business states to alleviate the stigma that the organization runs on spreadsheets, duct tape, and bubble gum. Additionally, before agents can be built, specialists must manually curate data from up to 50 different places into a single location, and early testing showed that AI query results from this data were often inconsistent."
+        ],
+        [
+          "Automation Success Stories",
+          "Within the business architecture team, members are excited to show off their work, creating a competitive camaraderie to build better tools. Demonstrating the value of these efforts, one automated process for updating renewal SKUs in Salesforce saved an estimated 43 days of manual work."
+        ],
+        [
+          "Targeted Agent Use Cases",
+          "Users are building targeted workflows, such as IT automation agents designed to resolve ServiceNow ticket backlogs by extracting and processing document information. Other use cases include enterprise service chatbots that allow users to query microservices for information like customer invoices and inventory using natural language."
+        ],
+        [
+          "Future External Model Needs",
+          "While not required immediately, users indicated they will eventually need access to external models, such as those from Hugging Face, to emulate customer environments or to use models specifically tailored for tasks like SQL generation."
+        ],
+        [
+          "UI Replacements & Sharability",
+          "Business Architects are requesting new user interfaces to replace massive, complex Excel calculators that contain up to 48 sheets and are too difficult to use. Additionally, users highly desire the ability to easily share their developed tools and agents with others across the organization via a simple link, facilitating collaboration beyond just sharing code repositories in GitLab"
+        ]
+      ]
+    },
+    "ai_roadmap": {
+      "headers": [
+        "Initiative name",
+        "Status Update (Month & Year)",
+        "Status Today",
+        "Notes"
+      ],
+      "rows": [
+        [
+          "models.corp Internet-Facing (SBIL431)",
+          "Dec 2025: Indefinitely paused.\n\nNov 2025: Deprioritized. Originally an emergency request, now deemed non-urgent; pushed to Q1.\n\nOct 2025: Priority has slowed; might be killed or placed in an indefinite backlog.\n\nSep 2025: Mandated by CEO Matt Hicks to make models accessible from the internet outside the VPN; working on risk mitigation.",
+          "4/8: Will be worked in the next sprint. \nPlan:4/22: Start in dev\n5/20: Starts in prod\nDue: 6/3"
+        ],
+        [
+          "RHOAI v3 Upgrade & LLMD (SBIL430 / SBIL457)",
+          "Mar 2026: Pushed to Q2. Release postponed because there is no available upgrade path from older versions. Testing is complete in dev, but significant risk prevents rushing to prod.\n\nJan 2026: LLMD production release is delayed to Q2 due to the OpenShift version shift.\n\nDec 2025: Moving to Q1.\n\nNov 2025: Delayed. Discovered v3.0 is a \"fast release\"; delaying production upgrades until v3.2.\n\nOct 2025: Upgrading to v2.25 to prep for v3.0 deployment on Nov 15th.\n\nSep 2025: Critical deliverable for mid-November to introduce new features.",
+          "Pushed to Q2 2026 (Blocked by lack of upgrade path)\n\nPlan:\n5/20: Prod",
+          "Nov 2025: 3.0 came out, early access, not supported\nDec 2025: 3.1 came out, early access, not supported\nJan 2026: 3.2 came out, early access, not supported\nFeb 2026: 3.3.1 came out, early access, not supported"
+        ],
+        [
+          "Hardware Lifecycle Strategy (SBIL432 / SBIL467)",
+          "Mar 2026: Ongoing. Testing a single H100 node to understand capabilities for large and quantized models. Will remain on roadmap for next few quarters.\n\nJan 2026: A100 hardware is missing components to support LLMD. Assessing shifting to H100s or H200s before renewals hit.\n\nDec 2025: Rolling over into Q1.\n\nNov 2025: Facing severe acquisition issues from vendors. Falling back to older generations. ",
+          "Completed (Testing single H100 node)\n\n4/8:\nPlan: Vendor depndendency\n5/20",
+          "H200 unavailable in our AWS AZ"
+        ],
+        [
+          "Usage Cost Reporting / Token Tracking (SBIL428)",
+          "Dec 2025: Pushed back. It is not happening in Q1, and is not on the plan for Q2 either.\n\nNov 2025: In progress.\n\nOct 2025: Moving into the second phase of tracking tokens in and out; exposing individual use.\n\nSep 2025: Enhancing cost reporting to track AI application costs.",
+          "Pushed back indefinitely",
+          "Prioritize Models.corp and Mosaic usage/ cost reporting, originally planned to start in Q3"
+        ],
+        [
+          "Platform Right-Sizing (SBIL427)",
+          "Dec 2025: Marked as done.\n\nNov 2025: Likely complete as an initial effort.\n\nOct 2025: Moving Shadowbot to VLM hosting. Releasing nodes, decommissioning models, and investigating MIG time-slicing to improve GPU utilization.",
+          "Complete"
+        ],
+        [
+          "Platform Resiliency (SBIL433 / SBIL468)",
+          "Mar 2026: Done. Established a plan to restore the platform within 24 hours (C2 criticality).\n\nDec 2025: Moving to Q1.\n\nNov 2025: Underway to achieve C2 level completion by Q4 to address gaps noticed after AI workloads began.",
+          "Complete"
+        ],
+        [
+          "MCP Server Security (SBIL416)",
+          "Nov 2025: Tom raised security concerns that the MCP server lacks authentication identity passing to the backend, failing to meet Enterprise Security Standards (ESS).",
+          "Security Concerns Flagged",
+          "Follow up with Peter Patnaik"
+        ],
+        [
+          "Migrate models.corp to RHOAI (SBIL426)",
+          "Nov 2025: >50% complete, but encountering severe product issues: models are running 3-4% slower, and K-server routing issues are taking GPUs offline. (Note: Subsequent updates subsumed by general RHOAI upgrade delays).",
+          "Completed from AI Platform POV\n\nStalled / Encountering Issues",
+          "Backend: done\nFront end: not started"
+        ],
+        [
+          "Agent Development Environment",
+          "Mar 2026: Acknowledged that current platforms (OpenShift clusters, Mosaic, models.corp) do not fit what developers need to build agents fast. Must stand up a safe, ephemeral agent environment by June Innovation Day.",
+          "New Q2 Requirement",
+          "4/8: Tom to draft a PRD for a v1.0\n\nWill the Q2 Agent Environment include a streamlined quick deploy template for Python/LangGraph agents on OpenShift?"
+        ]
+      ]
+    },
+    "dep_voc_highlights": {
+      "headers": [
+        "Report Date",
+        "Quarter",
+        "Service / Domain",
+        "User Persona",
+        "Problem Statement & Business Justification ",
+        "VOC Highlight / User Quote",
+        "Mapped OKR (DEP 2026)",
+        "Service Team's Notes"
+      ],
+      "rows": [
+        [
+          "5/4/2026",
+          "Q2 2026",
+          "Data Center Infrastructure & Bare Metal Hosting (Beaker / MetalX)",
+          "Sales / Presales Telco Area (EMEA)",
+          "The EMEA Presales Telco team needs to stand up their own dedicated hardware lab in a Red Hat data center to support Telco sales initiatives. A similar request was also recently made by another sales group. They have available funds to sponsor the work and actively want to partner with Tech Platforms (avoiding Shadow IT) to get work estimates and evaluate available hardware",
+          "\"They would like to stand up their own lab in our data center and are looking for an estimate or if we have hardware we can allow them to use... They do not want to go off and build something without us (Hurray!). We were their first stop for this request.\"",
+          "Define and Enable via Catalogs & Standardized Architecture (Specifically tying into the OKR key results of \"Establish repeatable engagement workflow for new projects and customers\" and exposing standardized \"Lab options\")",
+          "The initial customer request was for Beaker hardware, but the team believes MetalX with new hardware hosted in a European data center is the better architectural fit, provided the sales team uses their available funds.\n\nBPS requested that no specific platform (Beaker or MetalX) be promised until the formal requirements document is received on Wednesday. The request is being pushed through the formal BPS intake process:\n1. Requirement Review: Analyze the specific problem being solved. \n2. Domain Consultation: Consult with Brian A. and the DC team on scalability and hosting strategy alignment. \n3. Cross-Functional Validation: Connect with Sales to see if this reflects a broader need (aggregating it with the other recent sales request). \n4. Internal Alignment: Discuss findings internally before confirming the technical path forward to the users"
+        ],
+        [
+          "4/9/2026",
+          "Q1 2026",
+          "AI Platforms (Agentic Tools)",
+          "Agentic Developer",
+          "Problem: Developers are actively building autonomous agents but lack the necessary inftrastructure (MCP servers) to easily connect those agents to internal knowledge bases like The Source or IT Toolbox. \n\nJustification: To fully realize agentic workflows, agents should be able to self-serve enterprise context. Without standardized IT-provided MCP servers, developers will waste time building redundant, insecure scrapers, or abandon the effort entirely.",
+          "\"Has anyone found an MCP server that can read source.redhat.com? ... Honestly anything that can read from [IT Toolbox wiki] is what I am after... being able to read content via an MCP tool here would be nice. read or search.\"",
+          "AI Innovation"
+        ],
+        [
+          "4/9/2026",
+          "Q1 2026",
+          "AI Platforms (Models)",
+          "Sales / Business Technologist",
+          "Problem: Business technologists are building high-value workflow automations (like Sales Assistants) but are blocked by 48-hour sandbox limits and a lack of approved API integrations to core platforms (Google Workspace). \n\nJustification: Failing to provide persistent production environments and SaaS API access interferes with revenue-generating and time-saving automations, actively pushing business users toward ungoverned shadow IT workarounds.",
+          "Users are demanding \"permanent access to production-grade models (via Gemini API or Vertex AI), not sandbox-only\" and \"Google Workspace APIs — Google Drive / Docs / Slides / Sheets API access to process internal documents.\" Users are building interactive roadmaps via \"cursor application and need access to streamlit.\"",
+          "AI Innovation"
+        ],
+        [
+          "4/9/2026",
+          "Q1 2026",
+          "DevHub",
+          "Workflow Developer",
+          "Problem: Teams attempting to migrate complex onboarding workflows (like provisioning models.corp API access) from ServiceNow to DevHub are finding that DevHub's default software template + orchestrator approach lacks essential operational features, specifically good request tracking, team-level dashboards, and full lifecycle management.\n\nJustification: If DevHub is to successfully position as the primary self-service portal, it must support end-to-end operational visibility. Building custom dynamic plugins allows workflow developers to bridge these gaps, ensuring that when users request access to critical services, the fulfillment lifecycle can be properly tracked and managed without losing the operational rigor supposedly provided by ServiceNow.",
+          "Following a SPIKE evaluation: \"Custom Dynamic Plugin can mitigate our gaps more efficiently than the Software Template + Orchestrator approach (better request tracking, team dashboards, full lifecycle management).\"",
+          "Modernization and Optimization"
+        ],
+        [
+          "4/9/2026",
+          "Q1 2026",
+          "AI Platforms (Reporting)",
+          "Engineering Manager",
+          "Problem: Engineering managers are blind to their team's AI adoption rates, and the primary data portal (Dataverse) has broken access request forms, preventing them from viewing the dashboards. \n\nJustification: Leadership cannot measure ROI, enforce the AI-first mandate, or justify massive AI spending if they cannot see basic metrics on who is using the tools and how frequently.",
+          "\"Is there reporting that management can look at to understand AI adoption in their org?\" When directed to Dataverse, users hit immediate blockers: \"It seems like there's no presentation schema for this... Submit Access Request is always grayed out.\"",
+          "Customer-Centricity"
+        ],
+        [
+          "4/9/2026",
+          "Q1 2026",
+          "OpenShift / Cloud",
+          "Platform Engineer",
+          "Problem: Developers building platform-level operators lack self-service provisioning for long-running development clusters, relying instead on manual ServiceNow requests and informal Slack chats to get environments. \n\nJustification: Manual IT gatekeeping directly impacts developer velocity. Providing documented, self-service paths to persistent dev clusters reduces idle waiting time and accelerates the delivery of platform features.",
+          "Extreme friction in getting cluster permissions via SNOW. User requires \"namespace crud\" and \"clusterissuer resource for webhook certs\" for Dataverse CRDs, but was left waiting multiple days across sprints just for SNOW ticket prioritization.",
+          "Customer-Centricity"
+        ],
+        [
+          "4/9/2026",
+          "Q1 2026",
+          "Monitoring / Splunk",
+          "Application Developer",
+          "Problem: Users attempting to comply with the mandatory Splunk-to-Sumo Logic migration are hitting administrative roadblocks. The mass-emailed instructions do not match the actual configuration of the tracking spreadsheet, preventing teams from identifying their assets or reporting their migration status.\n\nJustification: If the self-service instructions are broken and confusing, users will simply abandon the effort. This friction can impact the timeline, risking either vendor overages if the contract is extended, or a complete loss of monitoring visibility for production apps if Splunk is shut off before teams successfully migrate.",
+          "Experiencing friction with the Sumo Logic Migration process. \"The email says... Change View, then please click on your cost center... BUT in Data-> Change View' the IT Hybrid Cloud view is not listed. I looked through the list of views and nothing seems to match.\"",
+          "Modernization and Optimization"
+        ],
+        [
+          "4/9/2026",
+          "Q1 2026",
+          "Monitoring & Logging (Sumo Logic)",
+          "Application Developer",
+          "Problem: Users are highly motivated to learn the new Sumo Logic platform but are hitting dead ends. The provided eLearning links direct them to basic FAQs instead of actual training material or API guides, and they don't even know how to request access. \n\nJustification: The Splunk migration is a critical cost-saving mandate. If users cannot find training materials or figure out how to onboard, the migration stalls. This risks missed contract deadlines and forces users to fly blind without proper observability on their apps.",
+          "\"I’m having trouble finding the SUMO training material mainly about: - onboarding guide - fundamentals training - search mastery training - API guide. The 'self-paced eLearning' link takes me to a portal that’s just an FAQ? I’m also not sure how to request access...\"",
+          "Execute Legacy Platform Divestment"
+        ],
+        [
+          "4/9/2026",
+          "Q1 2026",
+          "MetalX (BMaaS)",
+          "Hardware / Accelerator Engineer",
+          "Problem: New platform adopters lack fundamental how-to examples (like kickstart templates) and basic operational knowledge (iDRAC credentials) in the official DevHub docs. \n\nJustification: Without comprehensive onboarding examples and templates, users cannot actually deploy systems on the new bare metal platform. This leads to intense frustration, heavily burdens IT with 1:1 Slack support requests, and severely delays the adoption of MetalX.",
+          "\"I'm reading the documentation... and I have some questions. I reviewed if they is any ISO file, and I could not find it. Is any common space to upload ISO...? Do you have any example of any kickstart file? I would like to be able to install a system. I reviewed one of the system, but I could not find the credentials for idrac...\"",
+          "Customer-Centricity"
+        ],
+        [
+          "4/9/2026",
+          "Q1 2026",
+          "Monitoring & Logging / OpenShift",
+          "Application Developer",
+          "Problem: Developers migrating to Sumo Logic lack platform-specific guidance on how to bridge the new tool with Red Hat's specific container infrastructure (OpenShift). \n\nJustification: Generic vendor training is insufficient. Tailored, internal documentation combining Sumo Logic capabilities with OpenShift telemetry is required for engineering teams to successfully monitor the operational health of their services.",
+          "\"Wondering if theres any Sumo Logic documentation specific to OpenShift that I could use in order to develop dashboards for my applications?\"",
+          "Modernization and Optimization"
+        ],
+        [
+          "4/9/2026",
+          "Q1 2026",
+          "Cluster Platform (Dev Clusters)",
+          "Platform Engineer / Operator Developer",
+          "Problem: Developers are frequently redirected to new cluster environments by IT support but are not provided with clear, self-service documentation on how to request access or onboard. \n\nJustification: Relying on tribal knowledge or ad-hoc Slack messages to figure out access procedures slows down development cycles. Providing clearly documented access paths reduces IT support overhead and improves user productivity.",
+          "After being told by IT to use a dev-osd cluster instead of MPP, the user asked: \"sure, is there any process documented, that i can follow? document - regarding steps to follow for access? or is it just snow ticket\"",
+          "Customer-Centricity"
+        ],
+        [
+          "4/9/2026",
+          "Q4 2025",
+          "Beaker / IT Infra",
+          "Sustaining Engineering",
+          "Problem: Constant IT reorganizations and the lack of central, complete knowledge bases make the underlying infrastructure a black box. When services break, users don't know who owns what, so they just throw tickets over the wall. \n\nJustification: High Time-to-Resolution (TTR). When engineers can't route tickets accurately, critical sustaining workflows (like testing OS builds) are blocked by administrative routing delays rather than technical problem-solving.",
+          "\"The symptom from our point of view is almost always 'beaker doesn't work'... the 'beaker team' or 'it org handling infra' has reorged so many times... it is impossible for me to understand which service is owned by which team at a specific point of time to file the ticket correctly.\"",
+          "Customer-Centricity"
+        ],
+        [
+          "4/9/2026",
+          "Q4 2025",
+          "IT Service Management (SNOW)",
+          "Test Engineer",
+          "Problem: The ServiceNow routing logic is overly complex and unnavigable for end-users, forcing them to hoard direct URLs just to submit a basic support ticket. \n\nJustification: A broken IT support front-door ruins the customer experience and creates administrative toil. It leads to misrouted tickets, delays MTTR, and prevents IT from accurately measuring inbound demand.",
+          "\"Finding the right team/route to file a ticket in s-now has been terribly hard for me for several years - I ended up with bookmarking a team specific s-now url with the correct route included... which is imo bad as it should be directly in s-now.\"",
+          "Customer-Centricity"
+        ],
+        [
+          "4/9/2026",
+          "Q4 2025",
+          "AI Platforms (Hosting)",
+          "Product Security",
+          "Problem: AI tools are sprawling across uncontrolled, local, or fragmented environments because there is no standardized, production-ready hosting platform for vibe-coded internal apps. \n\nJustification: Leaving AI applications in decentralized silos introduces massive security and data privacy risks. A centralized hosting environment allows Infosec to govern access while making the tools discoverable for the broader business.",
+          "\"I sit in product security and we have numerous tools being created with AI... I feel that a centralized host for internal production apps will create less confusion and better user experience for non technical folks to access these tools.\"",
+          "Compliance and Reliability"
+        ],
+        [
+          "4/9/2026",
+          "Q4 2025",
+          "DevHub",
+          "Platform Adopter",
+          "Problem: The DevHub onboarding/import process fails silently or with generic 400 errors, leaving developers blind as to how to fix their catalog-info.yaml files. \n\nJustification: DevHub's success relies entirely on user adoption. If the onboarding process requires hours of blind troubleshooting, development teams will simply refuse to list their services, defeating the purpose of an enterprise catalog.",
+          "\"I struggled a bit when trying to import stuff to DeveloperHub... Sadly it says just Error code 400 or something like that if the imported thing is badly formatted... It would be great to at least show which resource definition caused the import to fail.\"",
+          "Modernization and Optimization"
+        ],
+        [
+          "4/9/2026",
+          "Q4 2025",
+          "Beaker (Dashboards)",
+          "Sustaining Engineering",
+          "Problem: Test engineers lack granular visibility into hardware pool utilization, preventing them from identifying specific lab bottlenecks and shifting workloads effectively. \n\nJustification: Inefficient hardware allocation directly impacts the release cycle of core products like RHEL. Granular telemetry is required to justify targeted hardware investments and unblock sustaining engineering queues.",
+          "\"My request here would be to extend the [Beaker] dashboard to also show utilization, load and queue time for specific machine pools... some SSTs are suffering from lack of hardware more than others, impacting Sustaining work.\"",
+          "Customer-Centricity"
+        ],
+        [
+          "4/9/2026",
+          "Q4 2025",
+          "AI Platforms (Cursor & MCP)",
+          "AI Agent / Workflow Developer",
+          "Problem: Developers are actively trying to adopt cutting-edge AI tools (Cursor and MCP servers) but there is no centralized, up-to-date source of truth for internal connection endpoints or server configurations. \n\nJustification: If developers cannot reliably connect their IDEs to internal AI servers due to undocumented configurations or broken links, the entire AI-first SDLC initiative is blocked, wasting the enterprise investment in premium developer tools.",
+          "\"I am working in Cursor and I think I have an outdated MCP server. I am unable to establish a connection. Is there a source of truth for the correct one? There doesn't seem to be anything specific called out on this source page or the links provided...\"",
+          "AI Innovation"
+        ],
+        [
+          "4/9/2026",
+          "Q4 2025",
+          "AI Platforms (Models.corp/Jupyter)",
+          "Data Scientist / AI Experimenter",
+          "Problem: Users want to build and experiment with models using standard industry tools (Jupyter Notebooks) but do not know if IT provides a sanctioned environment or where to find the reference/educational material to set it up. \n\nJustification: A lack of discoverable toolchain documentation leads to duplicative efforts (users building their own unmanaged notebooks locally) and increases security risks. Clear documentation on available workspaces drives users toward governed, IT-supported platforms.",
+          "\"I want to check if we already have any self-hosted Jupyter Notebook setup or instance available for use.? If yes, can anybody share the reference ?\"",
+          "AI Innovation"
+        ]
+      ]
+    },
+    "dep_voc_detailed": {
+      "headers": [
+        "Service Name",
+        "Request",
+        "Request Description",
+        "Actionable Items",
+        "Status Update",
+        "Next Steps",
+        "Date",
+        "Reporter User Persona"
+      ],
+      "rows": [
+        [
+          "IT Monitoring & Logging",
+          "Sumo Logic vs. Datadog vs. SignalFx Confusion",
+          "Users migrating to Datadog want to know if they should still push metrics to SignalFx for net-new services or bypass it to avoid rebuilding dashboards later.",
+          "Publish a clear observability onboarding path and user guide for net-new services.",
+          "Pending",
+          "Define onboarding path; confirm if OTel collector needs updates for Datadog.",
+          "Mar 3, 2026",
+          "Platform Adopter"
+        ],
+        [
+          "Sumo Logic",
+          "Sumo Logic Training Material Missing",
+          "The \"self-paced eLearning\" link on the Source page redirects to an FAQ instead of actual training for fundamentals and API guides.",
+          "Fix the broken Sumo Logic training portal links.",
+          "In Progress",
+          "Update the Source page links and provide direct portal access.",
+          "Mar 24, 2026",
+          "Platform Adopter"
+        ],
+        [
+          "Observability (Splunk / Sumo)",
+          "Splunk vs. Sumo Logic Routing",
+          "Request for separate endpoints to forward logs only to Splunk or only to Sumo Logic to test log optimization safely.",
+          "Evaluate split routing rules at the collector level.",
+          "Pending",
+          "Confirm feasibility with ITML team.",
+          "Mar 3, 2026",
+          "Platform Adopter"
+        ],
+        [
+          "Beaker / IT Database",
+          "Beaker 530+ Jobs Stuck / DB Overload",
+          "Beaker scheduler experiencing massive queues caused by excessive database queries and logging demands from specific user jobs, slowing the DB significantly.",
+          "Optimize Beaker DB queries; identify and restrict abusive user jobs.",
+          "In Progress",
+          "SRE to trace deadlock transactions and streamline recipes.",
+          "Feb-Mar 2026",
+          "Infra & Test Engineer"
+        ],
+        [
+          "Beaker / Virtualization",
+          "vSphere9 VMs Failing to Power On",
+          "VMware machines on vSphere9 fail to power on following a recent environment upgrade (DCO-1306).",
+          "Investigate and resolve vSphere9 upgrade impacts.",
+          "Pending",
+          "Triage DCO-1306 ticket.",
+          "Mar 25, 2026",
+          "Infra & Test Engineer"
+        ],
+        [
+          "Metal X / Beaker / Testing Farm",
+          "Metal X vs Beaker vs Testing Farm Clarity",
+          "Engineering groups (like XE) requested information on limits, policies, and exact boundaries to plan utilization across Metal X, Beaker, and Testing Farm,.",
+          "Provide clear documentation and a provisioning matrix.",
+          "In Progress",
+          "Share DevHub docs; host education session for XE leaders.",
+          "Mar 2, 2026",
+          "Infra & Test Engineer"
+        ],
+        [
+          "Cluster Platform",
+          "Cluster Platform Capabilities (Lost Features)",
+          "Decommissioning of Resource Hub removed \"shared clusters\" and direct SSH access. Users complaining about ESS compliance blocking rapid troubleshooting,.",
+          "Document ESS security reasons; deploy a bastion host workaround.",
+          "In Progress",
+          "Deliver hardened bastion host; communicate ESS policy limitations.",
+          "Feb-Mar 2026",
+          "Quick-Query Support Engineer"
+        ],
+        [
+          "IT Developer Hub (DevHub)",
+          "DevHub Scope Limitations",
+          "Users and SREs want DevHub to map all enterprise service dependencies, rather than strictly limiting it to Tech Platforms services.",
+          "Expand DevHub catalog scope beyond TP services.",
+          "Pending Decision",
+          "Decide on an open enterprise onboarding model for DevHub / Solutions Catalog.",
+          "Q1 2026",
+          "Platform Adopter / Architect"
+        ],
+        [
+          "Metal X (BMAS)",
+          "MetalX x86 Awareness",
+          "Need to clearly communicate that MetalX is currently focused on BMaaS for GPUs (Project Voyager/AI), not general x86 capacity,.",
+          "Update PR/FAQ and hosting documentation to clarify MetalX hardware scope.",
+          "Pending Update",
+          "Add GPU vs x86 distinction into the TP hosting options document for XE.",
+          "Feb 27, 2026",
+          "Infra & Test Engineer"
+        ],
+        [
+          "Cluster Platform",
+          "Cluster Platform Parity",
+          "Users are questioning why Resource Hub is being decommissioned before Cluster Platform reaches feature parity (specifically missing OCP versions, SDN/OVN options, and SSH access),,.",
+          "Address specific parity gaps or formally deprecate features with documented workarounds.",
+          "In Progress",
+          "Review Jira ITRPS-326 feature requests and prioritize critical missing capabilities.",
+          "Jan-Mar 2026",
+          "Infra & Test Engineer"
+        ],
+        [
+          "IT Security / Logging",
+          "Automated Auditing",
+          "Need for automated auditing and log extraction. Internal teams are dumping logs to S3 to gather evidence for compliance and querying via Splunk, seeking retention policy clarity,.",
+          "Transition manual audit tasks to automated scripts / models within secure pipelines.",
+          "Continue",
+          "Define clear log retention policies for S3-to-Splunk pipelines.",
+          "Jan-Mar 2026",
+          "Security Analyst / Compliance"
+        ],
+        [
+          "Data Center / Metal X",
+          "RDU4 Dell Readiness",
+          "RDU4 AI rack arrivals are delayed. The lab is \"technically available\" in Nov, but the Dell systems that make up 98% of the lab are delayed until December.",
+          "Update stakeholders on true hardware availability dates.",
+          "Blocked / Delayed",
+          "Monitor Dell shipment and adjust Metal X onboarding schedules.",
+          "Late 2025/Early 2026",
+          "Engineering Portfolio Leader"
+        ],
+        [
+          "IT OpenStack",
+          "OSP Migration Path",
+          "OpenStack is being decommissioned. IT's recommendation is to move OSP workloads to Cluster Platform, but CP utilizes a chargeback model which massively impacts budgets,.",
+          "Define clear migration paths and address the OpEx cost impact of moving to Cluster Platform.",
+          "Paused / In Progress",
+          "Align with Engineering Directors on DC footprint vs. Cloud migration budget realities.",
+          "Jan-Mar 2026",
+          "Engineering Portfolio Leader"
+        ]
+      ]
+    },
+    "user_personas": {
+      "headers": [
+        "User Persona",
+        "Description",
+        "Motivation",
+        "Pain points"
+      ],
+      "rows": [
+        [
+          "Infrastructure & Test Engineer (e.g., QE, Sustaining Engineering, Quick-query support engineer, TSE)",
+          "Engineers relying on bare metal, VMs, and temporary clusters to reproduce bugs, test builds, and maintain CI/CD pipelines",
+          "Speed to resolution (MTTR), environment stability, and self-service control over test infrastructure",
+          "They are suffering from tool whiplash and strict security mandates. They lost shared clusters and direct SSH access due to ESS compliance in the new Cluster Platform. They face chronic instability in Beaker (e.g., 530+ jobs stuck), and lack clear guidance on when to use Metal X versus Testing Farm"
+        ],
+        [
+          "Agentic Developer / Automation Engineer",
+          "Developers and platform engineers embracing the mandate for an agentic SDLC",
+          "Integrating AI actively into CI/CD pipelines for headless, autonomous code generation and merging",
+          "Current AI platforms are built for human-in-the-loop chat. They desperately need headless GCP service accounts and API access. They are also bottlenecked by the 48-hour limit on Mosaic sandboxes, which kills long-running agent workflows"
+        ],
+        [
+          "Platform Adopter / Migrator (App Developers)",
+          "Red Hat developers trying to adopt new standard IT platforms (DevHub, Sumo Logic, Datadog)",
+          "Getting their apps monitored, deployed, and compliant quickly",
+          "Confusing or missing documentation. They are caught in observability migrations (e.g., \"Do I use SignalFx or Datadog now?\"). They also find the ServiceNow CMDB messy and want DevHub to track all dependencies, not just TP-owned ones"
+        ],
+        [
+          "Specialized Hardware / Sovereignty-Bound Developer",
+          "Teams porting OS builds to new architectures (Fedora/RISC-V) and teams supporting EU/government clients (NAPS)",
+          "Digital sovereignty and Day-1 hardware readiness",
+          "They fundamentally distrust hyperscaler sovereign clouds (like AWS EU) due to US ties. They need RISC-V hardware, which major clouds don't provide, and face uncertainty as IBM ends its zCloud mainframe offering"
+        ],
+        [
+          "Engineering Portfolio Leader",
+          "Directors and VPs overseeing engineering budgets and roadmaps",
+          "Cost control (OpEx reduction) and minimizing disruption to developers",
+          "They are often blindsided by deprecation timelines (like OpenStack or Splunk) that shift costs onto their budgets without adequate warning or migration"
+        ],
+        [
+          "Architect (Business / Enterprise Architect)",
+          "Leads business architecture or enterprise teams focused on AI and automation to support back-office functions (legal, revenue, finance). They design agents and system integrations (like Python/Next.js local hosts) to streamline manual efforts.",
+          "Automating complex, high-volume workflows (e.g., contract rule reviews, digitizing complex financial calculators). They want to share developed agents as general shells for team leads and consolidate scattered communications to eliminate the swivel chair effect.",
+          "Local resource constraints (crashing laptops due to RAM limits) and lack of easy OpenShift deployment flexibility. They also struggle with compliance risks when integrating agents with core production systems like Salesforce, and difficulty sharing tools beyond standard Git repositories."
+        ],
+        [
+          "Security analyst / compliance (InfoSec / Privacy)",
+          "Members of Product Security, Global Privacy, or InfoSec teams responsible for evaluating risk, managing Enterprise Security Standards (ESS), and conducting Privacy Impact Assessments (PIA) or AI Assessments (AIA).",
+          "Scaling compliance evaluations and standardizing governance. They want to automate repetitive audit/review tasks (like generating discovery questions for PIAs) and centralize tool hosting to provide a secure, governed experience.",
+          "Manual, lengthy review processes that rely heavily on single-person experiential knowledge. They are highly concerned about the sprawl of unapproved shadow IT AI tools being created across the organization, which makes data privacy and security governance nearly impossible to track."
+        ],
+        [
+          "Data Scientist / AI Experimenter",
+          "A highly technical user focused on training, fine-tuning, and evaluating AI and ML models. They are the primary intended audience for the Mosaic (OpenShift AI) platform and rely heavily on technical toolchains like Jupyter Notebooks, MariaDB, and data science pipelines to conduct their work.",
+          "Running complex MLOps and model training workloads. They need access to dedicated, GPU-accelerated infrastructure to build, test, and host models, as standard local hardware is insufficient for these tasks. They are motivated by having persistent, fully equipped environments to experiment with enterprise-grade data and evaluate new AI capabilities.",
+          "The 48-hour sandbox limit is a severe blocker, as fine-tuning models, validating them, and running MLOps pipelines require significantly more time to complete. They also face high friction during initial environment setup, such as sandbox approvals failing to automatically create required Data Science projects, confusing workflows for configuring critical S3 data connections, and a lack of discoverable documentation for setting up self-hosted Jupyter instances"
+        ]
+      ]
+    },
+    "influencing": {
+      "headers": [
+        "Date Initiated",
+        "Topic",
+        "TPM People",
+        "Customers",
+        "Victory?",
+        "Explanation"
+      ],
+      "rows": [
+        [
+          "2025-10-10",
+          "Review Cluster Platform Pre Go-Live Communication",
+          "Gavin Edwards\nPriyanka Sharma\nMaria Bellman\nSrini Are\n(Brian Cinque)",
+          "",
+          "Loss",
+          "Priyanka's rewriting of large parts of the email was utilized but otherwise none of our advice was acted upon."
+        ],
+        [
+          "2025-10-28",
+          "Talk About IBM Systems",
+          "Gavin Edwards\nJon McIver\nSeth Shevach\nChad Dills\nBrian Cinque",
+          "Peter Martuccelli\nDennis Gregorovic\nDennis Gilmore",
+          "TBD",
+          "Managed to build a little momentum on senior leadership agreeing on an engagement strategy here. Brian Cinque has presented to some Engineering leaders, Jeff is producing some material to share. Looking for Engineering to respond. My goal is to push Engineering to put forward a rep to work with IT across *all* mainframe related challenges."
+        ],
+        [
+          "2025-10-30",
+          "For review: DRAFT ACTION REQUIRED: aap.corp.redhat.com - resources cleanup",
+          "Gavin Edwards\nPriyanka Sharma",
+          "",
+          "Win",
+          "Jan took Priyanka/Gavin's advice at large and reconsidered their approach to contacting the customers."
+        ],
+        [
+          "2025-11-04",
+          "Konflux dependency mapping",
+          "Gavin Edwards",
+          "Shai Revivo\nJeff Burke\nEyal Edri",
+          "TBD",
+          "Agreement in principle from Eng leads to work on this. Gavin shared The Tool capabilities with Dennis Gregorovic and Dennis has the action to see if this will work for tracking roadmap dependencies. Gavin is working on 2 threads, one in relation to CRQ tracking and the other longer term tracking with The Tool"
+        ],
+        [
+          "2025-11-05",
+          "Scale Labs Move",
+          "Gavin Edwards\nChad Dills",
+          "Andy Bond",
+          "Loss",
+          "Zero interest in engaging with feedback. Standoff attitude of basically expecting the customer to solve their own problems whilst unwilling to engage them on a mutually agreeable solution."
+        ],
+        [
+          "2025-11-11",
+          "Steven Whitehouse's use cases for hardware tracking",
+          "Gavin Edwards\nChad Dills",
+          "Steven Whitehouse",
+          "Loss",
+          "Zero interest in following up. Steven presented much the same material in the IP Planning meeting and this was responded to with hostility on the \"negative\" messaging."
+        ],
+        [
+          "2026-01-21",
+          "Vera Rubin",
+          "Gavin Edwards\nChad Dills",
+          "Brian Atkisson",
+          "Loss",
+          "Brian asked for help working with customers on the Vera Rubin situation. Initial pull back from Chad. There doesn't appear to be any angle for BPS to engage here."
+        ],
+        [
+          "2026-01-22",
+          "GPUaaS",
+          "Gavin Edwards\nAviran Badli",
+          "Aviran Badli",
+          "Loss",
+          "BPS engagement with Aviran has ceased due to Aviran ceasing to engage."
+        ],
+        [
+          "2026-01-27",
+          "The Development Use Case for Beaker",
+          "Priyanka Sharma",
+          "Steven Whitehouse",
+          "",
+          "It appears that there are various efforts to manage the Testing use case for Beaker i.e. Testing Farm (cloud) and Metal X (on-prem) but it's not clear what effort there is, if any, to manage the Development use case. If we want to retire Beaker, this needs to be looked at (and maybe it is already). Priyanka is taking Steven's feature list to the Metal X team to see if she can get engagement on it."
+        ],
+        [
+          "2026-01-27",
+          "Slow Turnaround on Getting New Hardware Ready (escalations)",
+          "Gavin Edwards\nMary Hall",
+          "Steven Whitehouse",
+          "Win",
+          "Two labs hardware install escalations. Steven says he has two lots of hardware that have been in RDU3 for months but that he still waiting for the labs team to finish installing so his team can use it. I said I'd take the situation to Mary to be resolved. Ticket: PNT1417415. Had to escalate twice but managed to get attention on it. Found out that Mary's team e-wasted expensive drives months ago and Steven only found out about it after I escalated, but it is not our role to resolve that situation. Second request from Dennis Gilmore, made Mary aware and pointed Dennis to the Slack labs escalation channel."
+        ],
+        [
+          "2026-01-27",
+          "RDU2 Mainframes Exit",
+          "Gavin Edwards\nMichael Albrecht",
+          "Peter Martuccelli\nDennis Gregorovic\nDennis Gilmore",
+          "TBD",
+          "A plan needs to be made regarding the getting the two mainframes out of RDU2 and where their requirements can be met in the future. Already have broad agreement regardless of any other developments that the z15 in RDU2 can be decommed in CY27."
+        ],
+        [
+          "2/2/2026",
+          "Sonnet 5  for Claude ",
+          "Stevie Wood",
+          "Josh Boyer\nJacob Ben-David",
+          "TBD",
+          "Need to enable Sonnet 5 for all ITPC managed organizaton Claude Projects. "
+        ],
+        [
+          "2/2/2026",
+          "Opus 4.6 for Claude ",
+          "Stevie Wood",
+          "Josh Boyer\nJacob Ben-David",
+          "Win",
+          "Need to enable Opus 4.6 for all ITPC managed organizaton Claude Projects. "
+        ],
+        [
+          "12/1/2026",
+          "Service Accounts for Public Cloud AI/Model Use",
+          "Priyanka Sharma\nKieran Forde Stevie Wood",
+          "Josh Boyer",
+          "TBD",
+          "Global Engineering is looking for an easier to entry method for using service accounts with Gemini and Claude. There is currently a website for Gemini as it is setup well for API Usage. How do we do this for Claude projects?"
+        ],
+        [
+          "09/02/2026",
+          "Terraform",
+          "Gavin Edwards\nMartin Moucka",
+          "Eyal Edri",
+          "Loss",
+          "Eyal enquired about IT's plan around Terraform. Currently we have no plans, but also no customers have asked for it. Martin is interested in talking to Eyal about it. After an initial query, this appears to have gone quiet, although Martin's team are pursing Terraform nonetheless."
+        ],
+        [
+          "02/09/2026",
+          "Legacy LDAP Sunset Communication",
+          "Jon Moore",
+          "Brian King\nDennis Gregorovic",
+          "Win",
+          "Successfully used the Tech Platforms-Secure Flow QBR to socialise the August 20th Legacy LDAP Sunset timeline, and clarifying Engineering's questions."
+        ],
+        [
+          "02/11/2026",
+          "Agentic Workflow Enablement",
+          "Tom Benninger\nKieran Forde",
+          "Michael Pruitt (Core Interop)",
+          "TBD",
+          "Engineering lead requested support for specialized agents in CI/CD. Priyanka is taking this to the AI Platform roadmap to determine if TPM will provide standard agentic frameworks."
+        ],
+        [
+          "02/11/2026",
+          "Docling Access",
+          "Tom Benninger\nKieran Forde",
+          "Michael Pruitt (Core Interop)\nKarthikeyan Ramadas",
+          "TBD",
+          "Identified a high-demand use case for document parsing. Priyanka will help get the customers access to the Docling for the Core Interop and Data/AI teams."
+        ],
+        [
+          "02/17/2026",
+          "AI Platform feature recommendation",
+          "Tom Benninger\nKieran Forde",
+          "Chris Fields (Office of the CTO)",
+          "Win",
+          "Validated the need for a model recommendation engine. Customer confirmed that automated guidance on which model to use when would solve significant friction."
+        ],
+        [
+          "02/17/2026",
+          "AI model guidance & cost transparency",
+          "Tom Benninger\nKieran Forde",
+          "Chris Fields (Office of the CTO)",
+          "TBD",
+          "Customer requested relative cost comparisons between Gemini and Granite to incentivize cost-efficient model selection. Priyanka will reach out to the AI Platform team to provide showback reporting, and also share the need for a feature that provides users with visibility into costs."
+        ],
+        [
+          "24/02/2026",
+          "Conserver replacement",
+          "Tommy Williams\nAndrew Heath\nAndrew Stephenson",
+          "",
+          "Loss",
+          "Conserver is minimally maintained and has many issues, including customer-based and compliance-based. Tommy's team is looking for customer engagement to understand how they use the tool and what the important features are, in order to look for a replacement. So far, BPS influence has been mininal, Tommy is pursuing on his own momentum. I am onstandby to be looped in where needed, especially with customer engagement."
+        ],
+        [
+          "03/10/2026",
+          "Service Provider vs Consumer framework build and execution",
+          "Gavin Edwards\nPriyanka Sharma",
+          "Engineering\n\nBrought up by Sudha Ponnaganti and Team",
+          "TBD",
+          "To transition Tech Platforms from a passive gateway to a strategic engineering partner, we should establish a clear service-provider interface that separates Tech Platforms governance from engineering consumption. By transforming the user lifecycle that includes solution discovery, automated onboarding, and proactive feedback loops, into consistent, repeatable product features, we can reduce the lack of transparency and awareness that currently drive Shadow IT. This transition requires us to function as a reliable, vendor-modeled partner, providing a 360-degree view of service data that accelerates engineering roadmaps."
+        ],
+        [
+          "13/03/2026",
+          "Risc-V",
+          "Gavin Edwards\nPriyanka Sharma",
+          "Eng: Base OS",
+          "Win",
+          "Risc-V is being setup as a new supported ISA for RHEL. Brian A and myself engaged wrt trying to find them workable solutions for PoC. https://redhat.atlassian.net/browse/TECHPLAT-278"
+        ],
+        [
+          "",
+          "Konflux bandwidth and support issues",
+          "Gavin Edwards\nIT Public Cloud",
+          "Eyal Edri\nMichael Cada",
+          "Win",
+          "Agreed plan on improving bandwidth to Dallas site. Agreement across IT and Engineering about moving IBM Cloud support to C2"
+        ],
+        [
+          "23/04/2026",
+          "Database Customer Survey",
+          "Gavin Edwards\nAnil Prodduturi",
+          "",
+          "Win",
+          "Anil approached me about his plan to send out surveys to Database customers (and non customers). I gave advice centred around driving engagement by careful targetting of recipients and associated messaging. Anil has incorporated most (if not all) of the feedback into his plan."
+        ],
+        [
+          "2026-04-01",
+          "Standardising Service Documentation in GitLab",
+          "Gavin Edwards",
+          "",
+          "TBD",
+          "Many uses case for having/moving documentation to GitLab. Some teams moving already. Seth agrees on a standard in principle to have documentation in GitLab and to have all staff GitLab trained. I am currently polling my service owners to understand current efforts and standards."
+        ],
+        [
+          "01/04/2026",
+          "Data Utilisation Metrics for \"My\" Services",
+          "Gavin Edwards\nGavin's Service Owners",
+          "",
+          "TBD",
+          "WIP. Began engaging my service owners on producing standard automated utilization metrics for incorporation into our dashboard. Have met with Danka to understand the process."
+        ],
+        [
+          "01/03/2026",
+          "Vera Rubin in Traditional Hyperscalers",
+          "Gavin Edwards\nPublic Cloud",
+          "",
+          "TBD",
+          "One of two main feedback points from Public Cloud customer outreach is that Engineerins are keen to understand what the roadmaps are for traditional hyperscalers' offerings of Vera Rubin."
+        ]
+      ]
+    },
+    "feature_requests": {
+      "headers": [
+        "Date Initiated",
+        "Service",
+        "Feature Request",
+        "TPM People",
+        "Customers",
+        "Victory?",
+        "Explanation"
+      ],
+      "rows": [
+        [
+          "2026-03-19",
+          "Public Cloud",
+          "Request to understand when Vera Rubin will be available with traditional hyperscalers. Day 0 support will be rushed based on finding any available solution. Teams also want to know when they can \"normalise\" the workflows, Vera Rubin availability in the cloud will enable that.",
+          "Maria Bellman\nSrini Are\n(Brian Cinque)",
+          "Alexander Lougovski",
+          "TBD"
+        ]
+      ]
+    }
+  }
+}
