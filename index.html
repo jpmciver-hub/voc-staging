@@ -141,6 +141,10 @@
         </div>
       </div>
       <div>
+        <label class="block text-sm font-medium mb-1">Requested By / Origin</label>
+        <input id="newRequester" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="e.g., Josh Boyer (Engineering), Slack VOC, Customer Interview">
+      </div>
+      <div>
         <label class="block text-sm font-medium mb-1">VOC Quote (optional)</label>
         <textarea id="newQuote" class="w-full border rounded-lg px-3 py-2 text-sm h-16" placeholder="Direct user quote if available..."></textarea>
       </div>
@@ -400,6 +404,126 @@ function initData() {
 
   vocItems = items;
   identifyDuplicates();
+  assignRequesters();
+}
+
+function assignRequesters() {
+  const map = {
+    'Scale models.corp for Open-Weight Models': 'Josh Boyer, Sudha Ponnaganti (Engineering)',
+    'Models.corp 3.0 & IT AI Platform Enhancements': 'Priyanka Sharma (AI Platform)',
+    'Unified Model Initiative': 'AI + PC Teams',
+    'Migrate models.corp to RHOAI': 'AI Platform Team (Tom Benninger)',
+    'models.corp Internet-Facing': 'CEO Mandate (Matt Hicks)',
+    'Poor Discoverability on models.corp': 'AI Platform Developers (VOC interviews)',
+    'Better API Key Management': 'AI Platform Users',
+    'Resolve SSO Authentication Failures': 'Service Account Users (DEAI-1250)',
+    'Claude Code Service Accounts': 'Josh Boyer, Global Engineering',
+    'Claude User Onboarding Documentation': 'Multiple Engineering Groups',
+    'Transition Claude to API-Only': 'Internal Cost Review',
+    'Halt Anthropic/OpenAI Usage': 'Legal / US Government Mandate',
+    'Simplified Gemini API Access': 'AI Platform Users',
+    'Process to Use Gemini API': 'Christi / Emily Fox',
+    'Production Access Blockers (Gemini)': 'Developers (VOC interviews)',
+    'Standardize Individual Associate Access': 'Mosaic Platform Users',
+    '48-Hour Sandbox Creating Shadow IT': 'Developers, Business Users (VOC interviews)',
+    'Path to Production / Unified AI Governance': 'Priyanka Sharma, Vaughn',
+    'Shared Responsibility Model for AI Services': 'Priyanka Sharma (AI + PC Teams)',
+    'Sovereign AI Cloud for NAPS': 'North America Public Sector (NAPS)',
+    'MCP Server Security': 'Tom Benninger (Security Review)',
+    'Centralized Hosting for Internal AI Apps': 'Product Security Team (VOC)',
+    'AI Reporting / Adoption Dashboards': 'Engineering Managers (VOC)',
+    'Consolidate and Update 2026 AI Roadmap': 'AI Platform Team',
+    'Evolve AI Platform into Agentic': 'Seth Shevach',
+    'Agent Development Environment': 'AI Platform Team, Tom Benninger',
+    'Hosted Sandboxed Namespaces': 'Josh Boyer, Sudha Ponnaganti (Engineering)',
+    'MCP (Model Context Protocol) Platform': 'AI Platform Team',
+    'MCP Servers for Enterprise Knowledge Bases': 'Agentic Developers (Slack VOC)',
+    'Local Hardware Crashing': 'Business Architects (VOC interviews)',
+    'Agentic Workflow Enablement': 'Michael Pruitt (Core Interop)',
+    'Cursor Cloud Agents': 'Developer Users',
+    'Cursor & MCP Source of Truth': 'AI Agent/Workflow Developers (Slack VOC)',
+    'Evaluate and Host openwork': 'Erwan, Arvin (Sovereign AI)',
+    'Analyze Agent Tool Migration': 'Tom Benninger, Pathfinders Group',
+    'Improve Platform Speed and Performance (Docling)': 'Platform Users',
+    'Docling Access for Core Interop': 'Michael Pruitt, Karthikeyan Ramadas',
+    'Testing GPTOSS 120B': 'Mog (Watson X)',
+    'GPT-5 Enterprise Assessment': 'Internal Evaluation',
+    'Context and Control Issues': 'AI Project Lead (VOC interviews)',
+    'Future External Model Needs': 'Developers (VOC interviews)',
+    'AI Platform Feature Recommendation': 'Chris Fields (Office of the CTO)',
+    'Need for Model Guidance': 'Users (VOC interviews)',
+    'Organizational Buy-in': 'Cross-functional (VOC interviews)',
+    'Jupyter Notebook Environment': 'Data Scientists (Slack VOC)',
+    'GPU Capacity Planning': 'Sherrod, AI Platform Team',
+    'Hardware Lifecycle Strategy': 'AI Platform Team (Tom)',
+    'RHOAI v3 Upgrade': 'AI Platform Team',
+    'Upgrade OpenShift AI': 'AI Platform Team',
+    'RDU4 Dell Readiness': 'DC Operations, Engineering Portfolio',
+    'Platform Resiliency': 'AI Platform Team',
+    'Platform Right-Sizing': 'AI Platform Team',
+    'Metal X vs Beaker vs Testing Farm': 'XE Engineering Groups',
+    'Beaker 530+ Jobs Stuck': 'Infra & Test Engineers, SRE',
+    'Beaker Service Ownership Confusion': 'Sustaining Engineering (Slack VOC)',
+    'Beaker Dashboard Utilization': 'Sustaining Engineering (Slack VOC)',
+    'Beaker Development Use Case': 'Steven Whitehouse',
+    'vSphere9 VMs Failing to Power On': 'Infra & Test Engineers (DCO-1306)',
+    'MetalX x86 Awareness': 'XE Engineering Groups',
+    'MetalX Onboarding Documentation': 'Hardware/Accelerator Engineers (Slack VOC)',
+    'EMEA Presales Telco Lab': 'EMEA Presales Telco Team (Sales)',
+    'Cluster Platform Parity': 'Infra & Test Engineers (ITRPS-326)',
+    'Cluster Platform Capabilities': 'Quick-Query Support Engineers',
+    'OSP Migration Path': 'Engineering Directors',
+    'Slow Turnaround on New Hardware': 'Steven Whitehouse',
+    'RDU2 Mainframes Exit': 'Peter Martuccelli, Dennis Gregorovic, Dennis Gilmore',
+    'Scale Labs Move': 'Andy Bond',
+    'RISC-V Hardware Support': 'Base OS Engineering (Gavin Edwards)',
+    'Vera Rubin in Traditional Hyperscalers': 'Alexander Lougovski (Public Cloud)',
+    'Competing Priorities on Sandbox': 'Carl, Burr',
+    'Sumo Logic vs. Datadog vs. SignalFx': 'Platform Adopters (Slack VOC)',
+    'Sumo Logic Training Material Missing': 'Application Developers (Slack VOC)',
+    'Splunk vs. Sumo Logic Routing': 'Platform Adopters (Slack VOC)',
+    'Splunk-to-Sumo Migration Friction': 'Application Developers (Slack VOC)',
+    'Sumo Logic + OpenShift Documentation': 'Application Developers (Slack VOC)',
+    'DevHub Scope Limitations': 'Platform Adopters, SREs',
+    'DevHub Onboarding Failures': 'Platform Adopters (Slack VOC)',
+    'DevHub Workflow Migration': 'Workflow Developers (SPIKE evaluation)',
+    'Self-Service Dev Cluster Provisioning': 'Platform Engineers (Slack VOC)',
+    'Self-Service Dev Cluster Documentation': 'Platform Engineers (Slack VOC)',
+    'Duct-Tape Integrations': 'Business Architects (VOC interviews)',
+    'Workflow Routing and Integrations': 'Engineers (VOC interviews)',
+    'UI Replacements & Shareability': 'Business Architects (VOC interviews)',
+    'Automation Success Stories': 'Business Architecture Team',
+    'CI/CD and Log Analysis': 'Core Interop Engineers (VOC interviews)',
+    'Service Provider vs Consumer Framework': 'Sudha Ponnaganti, Engineering',
+    'Standardising Service Documentation': 'Seth Shevach, Service Owners',
+    'Data Utilisation Metrics': 'Gavin Edwards, Service Owners',
+    'Non-Standard Tooling Preferences': 'Developers (VOC interviews)',
+    'Configuration Hurdles': 'Core Interop Engineers (VOC interviews)',
+    'Konflux Bandwidth': 'Eyal Edri, Michael Cada',
+    'Konflux Dependency Mapping': 'Shai Revivo, Jeff Burke, Eyal Edri',
+    'Data Access Requires Red Hat SSO': 'Agentic Developers (VOC interviews)',
+    'Legacy LDAP Sunset': 'Brian King, Dennis Gregorovic',
+    'Automated Auditing': 'Security Analysts, Compliance Teams',
+    'Service Accounts for Public Cloud': 'Josh Boyer (Global Engineering)',
+    'Active Modeling Cost Management': 'AI Platform Team',
+    'Usage Cost Reporting / Token Tracking': 'AI Platform Team',
+    'Enable Detailed Individual Token': 'Chris W, Tony',
+    'AI Model Cost Transparency': 'Chris Fields (Office of CTO)',
+    'Graph Database Standardization': 'Gavin Edwards, DB Team',
+    'ServiceNow Routing Complexity': 'Test Engineers (Slack VOC)',
+    'Business Sprawl & Data Curation': 'Business Users (VOC interviews)',
+    'Conserver Replacement': 'Tommy Williams',
+    'Database Customer Survey': 'Anil Prodduturi',
+    'Terraform': 'Eyal Edri',
+    'Sales Data Chatbots': 'Sales Representatives (VOC interviews)',
+    'Business Intelligence Extraction': 'AI Project Leads (VOC interviews)',
+  };
+
+  vocItems.forEach(item => {
+    const key = Object.keys(map).find(k => item.title.includes(k));
+    if (key) item.requester = map[key];
+    else item.requester = item.persona || 'Unknown';
+  });
 }
 
 function identifyDuplicates() {
@@ -477,7 +601,11 @@ function renderTicketCard(item, showTheme = false) {
           ${item.status === 'merged' ? `<span class="badge badge-merge">Merged &rarr; #${item.mergeTarget}</span>` : ''}
           ${showTheme ? `<span class="badge badge-source">${theme?.name || ''}</span>` : ''}
         </div>
-        <div class="text-xs text-gray-400 mb-2">${item.source}${item.date ? ' | ' + item.date : ''}</div>
+        <div class="text-xs text-gray-500 mb-2">
+          ${item.requester ? `<span class="font-medium text-gray-700">From:</span> ${item.requester}` : ''}
+          ${item.requester && item.source ? ' &middot; ' : ''}
+          <span class="text-gray-400">${item.source}${item.date ? ' | ' + item.date : ''}</span>
+        </div>
         <details>
           <summary class="text-xs text-blue-600 font-medium cursor-pointer">View HATSTRAT-320 Description</summary>
           <div class="desc-block mt-2">
@@ -513,6 +641,9 @@ function renderHATSTRAT(item) {
     html += `<strong>Next Steps</strong>\n${item.nextSteps}\n\n`;
   }
   html += `<strong>Acceptance Criteria</strong>\n  - [ ] Solution deployed and validated\n  - [ ] Documentation updated\n  - [ ] Stakeholder sign-off received\n\n`;
+  if (item.requester) {
+    html += `<strong>Requested By</strong>\n${item.requester}\n\n`;
+  }
   html += `<strong>Service Group</strong>\n${theme?.name || item.theme}`;
   if (item.domain) html += ` > ${item.domain}`;
   html += `\n\n<strong>Source</strong>\n${item.source}`;
@@ -736,6 +867,7 @@ function addNewVoc() {
   const quote = document.getElementById('newQuote').value.trim();
   const jiraType = document.getElementById('newIssueType').value;
   const domain = document.getElementById('newDomain').value.trim();
+  const requester = document.getElementById('newRequester').value.trim();
 
   if (!title || !desc) {
     showToast('Title and description are required', 'bg-red-600');
@@ -747,14 +879,14 @@ function addNewVoc() {
     title, desc, theme, source: 'manually_added',
     status: 'approved', approved: true,
     dupGroup: null, mergeTarget: null,
-    jiraType, persona, quote, domain,
+    jiraType, persona, quote, domain, requester,
     statusUpdate: '', nextSteps: '',
     date: new Date().toLocaleDateString(),
     isNew: true, priority
   });
 
   hideAddModal();
-  ['newTitle','newDesc','newPersona','newQuote','newDomain'].forEach(id => document.getElementById(id).value = '');
+  ['newTitle','newDesc','newPersona','newQuote','newDomain','newRequester'].forEach(id => document.getElementById(id).value = '');
   renderCurrentView();
   updateStats();
   showToast(`Added new VOC: "${title}"`, 'bg-blue-600');
